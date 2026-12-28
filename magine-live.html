@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v4.1 live</title>
+<title>THE MAGINE — v4.2 live</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -21,7 +21,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">Architecture v4.1 · live API</div></div><button class="back" id="back" type="button">← BACK</button></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">Architecture v4.2 · live API</div></div><button class="back" id="back" type="button">← BACK</button></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main>
@@ -49,15 +49,18 @@ const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const reelName=i=>Array.isArray(pools[i][s.reels[i]])?pools[i][s.reels[i]][0]:pools[i][s.reels[i]];
 const reelDetail=i=>Array.isArray(pools[i][s.reels[i]])?pools[i][s.reels[i]].slice(1):[];
 const isSample=()=>s.reels.every((x,i)=>x===originalSample[i]);
-let busy=false,setupOpen=false,endpoint='',access='';
-try{endpoint=localStorage.getItem('magine-worker-url')||'';access=sessionStorage.getItem('magine-access-code')||'';}catch{}
+const endpoint='https://magine-api.stanjarin.workers.dev';
+const accessKey='the-magine-device-access-v42';
+const sessionKey='magine-access-code';
+let busy=false,setupOpen=false,access='',remembered=false;
+try{const saved=localStorage.getItem(accessKey);if(saved&&saved.length>=24){access=saved;remembered=true;}}catch{}
+try{if(!access&&sessionStorage.getItem(sessionKey)?.length>=24)access=sessionStorage.getItem(sessionKey);}catch{}
 const concepts=()=>s.concepts;
 function status(message='',error=false){$('status').textContent=message;$('status').className=error?'error':'';}
-function safeURL(value){try{const u=new URL(value);return u.protocol==='https:'&&u.hostname.endsWith('.workers.dev')&&!u.username&&!u.password&&!u.search&&!u.hash&&u.port===''&&u.pathname==='/'?u.origin:null;}catch{return null;}}
 function connection(){
- $('connection').innerHTML=setupOpen?'<div class="card connection"><h2>API connection</h2><p class="muted">Enter your private Worker URL and its separate access code. Do not enter your OpenAI API key here. Saving does not call GPT.</p><label for="url">Worker URL</label><input id="url" type="url" placeholder="https://magine-api.example.workers.dev" value="'+esc(endpoint)+'"><label for="access">Worker access code</label><input id="access" type="password" autocomplete="off" value="'+esc(access)+'"><div class="actions">'+button('SAVE CONNECTION','saveConnection')+button('CANCEL','cancelConnection','secondary')+'</div></div>':'';
+ $('connection').innerHTML=setupOpen?'<div class="card connection"><h2>API connection</h2><p class="muted">'+(access?'Connection is configured.':'Enter your MAGINE access code once.')+'</p><label for="access">Worker access code</label><input id="access" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="'+(access?'Leave blank to keep current code':'Enter access code')+'"><label style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><input id="remember" type="checkbox" style="width:auto;margin:0" '+(remembered||!access?'checked':'')+'>Remember on this device</label><p class="muted">Only on your own device. The access code is stored in this browser, not encrypted. Your OpenAI key stays in Cloudflare.</p><div class="actions">'+button('SAVE CONNECTION','saveConnection')+(access?button('FORGET CONNECTION','forgetConnection','secondary'):'')+button('CANCEL','cancelConnection','secondary')+'</div></div>':'';
 }
-function requiresConnection(){if(safeURL(endpoint)&&access.length>=24)return true;setupOpen=true;connection();status('Connect your private Worker before making a live request.',true);return false;}
+function requiresConnection(){if(access.length>=24)return true;setupOpen=true;connection();status('Enter your access code to connect.',true);return false;}
 function payload(stage){
  const b={spin:labels.map((label,i)=>({label,value:reelName(i),details:reelDetail(i)}))};
  if(stage!=='concepts')Object.assign(b,{concept:s.concepts[s.concept],stream:s.stream,size:s.size,type:s.type});
@@ -148,11 +151,23 @@ $('connection').addEventListener('click',e=>{
  if(busy)return;
  const a=e.target.closest('button[data-action]')?.dataset.action;
  if(a==='cancelConnection'){setupOpen=false;connection();return;}
+ if(a==='forgetConnection'){
+  access='';remembered=false;try{localStorage.removeItem(accessKey);localStorage.removeItem('magine-worker-url');}catch{}try{sessionStorage.removeItem(sessionKey);}catch{}
+  setupOpen=false;connection();status('Connection forgotten on this device.');return;
+ }
  if(a!=='saveConnection')return;
- const u=safeURL($('url').value.trim()),code=$('access').value.trim();
- if(!u||code.length<24){status('Enter a valid HTTPS workers.dev URL and a code of at least 24 characters.',true);return;}
- endpoint=u;access=code;try{localStorage.setItem('magine-worker-url',u);sessionStorage.setItem('magine-access-code',code);}catch{}
- setupOpen=false;connection();status('Connection saved. Press the API action to make a live request.');
+ const code=$('access').value.trim()||access;
+ if(code.length<24){status('Enter your access code of at least 24 characters.',true);return;}
+ access=code;remembered=false;
+ try{sessionStorage.setItem(sessionKey,code);}catch{}
+ try{
+  if($('remember').checked){localStorage.setItem(accessKey,code);remembered=localStorage.getItem(accessKey)===code;}
+  else localStorage.removeItem(accessKey);
+  localStorage.removeItem('magine-worker-url');
+ }catch{}
+ const requested=$('remember').checked;
+ setupOpen=false;connection();status(remembered?'Connection remembered on this device.':requested?'Connection saved for this session; device storage is unavailable.':'Connection saved for this session.');
+
 });
 $('main').addEventListener('input',e=>{if(e.target.id==='edit'){s.draftEdit=e.target.value;save();}});
 $('main').addEventListener('click',e=>{
