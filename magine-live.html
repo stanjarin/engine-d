@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v4.2 live</title>
+<title>THE MAGINE — v5.2 live</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -21,7 +21,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">Architecture v4.2 · live API</div></div><button class="back" id="back" type="button">← BACK</button></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.2 · researched concepts</div></div><button class="back" id="back" type="button">← BACK</button></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main>
@@ -40,7 +40,7 @@ const types=['ANY','Production','Vanish','Transposition','Transformation','Penet
 const streams=['THINGS','THOUGHTS','CARDS','PHONE'];
 const sizes=['0','TINY','SMALL','BIG'];
 const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS'),original.motor.indexOf('Sympathetic Reaction'),original.schticks.findIndex(x=>x[0]==='Theme / Variation')];
-const initial=()=>({view:'spin',reels:[...originalSample],locks:[false,false,false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[]});
+const initial=()=>({view:'spin',reels:[...originalSample],locks:[false,false,false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[],research:null});
 let s=initial(),storageOK=true;
 try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved&&stageOf[saved.view]!==undefined&&Array.isArray(saved.reels)&&saved.reels.length===4&&saved.reels.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length)){s={...initial(),...saved};}}catch{storageOK=false}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(s));}catch{storageOK=false}}
@@ -73,24 +73,45 @@ function payload(stage){
  }
  return b;
 }
+
+async function apiResult(response){
+ if(!response.headers.get('content-type')?.includes('application/x-ndjson'))return response.json();
+ if(!response.body?.getReader)throw new Error('Streaming response not supported by this browser.');
+ const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',final=null;
+ function line(text){if(!text.trim())return;const event=JSON.parse(text);
+  if(event.type==='progress'){status(event.message+(event.detail?' '+event.detail:''));}
+  else if(event.type==='result')final=event;
+ }
+ try{for(;;){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let i;while((i=buffer.indexOf('\n'))>=0){line(buffer.slice(0,i));buffer=buffer.slice(i+1);}}
+ buffer+=decoder.decode();if(buffer.trim())line(buffer);
+ }finally{reader.releaseLock();}
+ if(!final)throw new Error('The connection ended before the funnel finished.');
+ return final;
+}
+function researchLinks(){
+ const src=s.research?.sources;if(!Array.isArray(src)||!src.length)return '';
+ const links=src.filter(x=>typeof x.url==='string'&&/^https?:\/\//i.test(x.url)).map(x=>'<li><a href="'+esc(x.url)+'" target="_blank" rel="noopener noreferrer">'+esc(x.title||x.url)+'</a></li>');
+ return links.length?'<details class="brief"><summary>Research sources ('+links.length+')</summary><ul>'+links.join('')+'</ul></details>':'';
+}
+
 async function api(stage){
  if(busy||!requiresConnection())return;
  busy=true;status('Contacting GPT…');render();
  try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({stage,brief:payload(stage)})});
-  const result=await response.json();if(!response.ok||!result.data)throw new Error(result.error||'Request failed.');
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({stage,brief:payload(stage),progress:stage==='concepts'})});
+  const result=await apiResult(response);if(!response.ok||!result.data){if(result.usage?.requests){s.calls+=result.usage.requests;s.usage+=(result.usage.total_tokens||0);save();}throw new Error(result.error||'Request failed.');}
   const d=result.data;
-  if(stage==='concepts'){invalidate(1);s.concepts=d.concepts;}
+  if(stage==='concepts'){invalidate(1);s.concepts=d.concepts;s.research=result.research||null;}
   if(stage==='develop'){invalidate(4);s.effects=d.effects;}
   if(stage==='audit'){s.passes.push({...d,number:s.passes.length+1,edit:s.edits});s.accepted=false;s.tricks=null;s.editing=false;}
   if(stage==='invent')s.tricks=d.tricks;
-  s.calls++;s.usage+=(result.usage?.total_tokens||0);
+  s.calls+=(result.usage?.requests||1);s.usage+=(result.usage?.total_tokens||0);
   status();go({concepts:'concepts',develop:'effects',audit:'audit',invent:'tricks'}[stage]);
  }catch(e){status('API: '+(e.message||'Connection failed')+' No automatic retry.',true);}
  finally{busy=false;render();}
 }
 function invalidate(from){
- if(from<=1){s.concept=null;s.concepts=[];}
+ if(from<=1){s.concept=null;s.concepts=[];s.research=null;}
  if(from<=2){s.stream=null;s.size=null;}
  if(from<=3)s.type=null;
  if(from<=4){s.effect=null;s.effects=[];}
@@ -118,7 +139,7 @@ function render(){
  if(view==='spin'){
  html='<h1>SPIN</h1><div class="grid">'+labels.map((label,i)=>{const [sub,detail]=reelDetail(i);return '<section class="reel'+(s.locks[i]?' held':'')+'"><div class="reel-top"><span>'+label+'</span><button type="button" class="lock" data-action="lock:'+i+'" aria-label="'+(s.locks[i]?'Unlock ':'Lock ')+label+'" aria-pressed="'+s.locks[i]+'">'+(s.locks[i]?'LOCKED':'LOCK')+'</button></div><div class="reel-value">'+esc(reelName(i))+'</div>'+(sub?'<div class="reel-sub">'+esc(sub)+'</div>':'')+(detail?'<details><summary>Details</summary><p>'+esc(detail)+'</p></details>':'')+'</section>'}).join('')+'</div><div class="actions">'+button('RESPIN','spin','',s.locks.every(Boolean))+button('CONCEPTS','concepts','api')+'</div><div class="row" style="margin-top:8px">'+button('UNLOCK ALL','unlock','secondary smallbtn')+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div><p class="no-api">'+s.spins+' spins · original Engine D reels</p>';
  }else if(view==='concepts'){
- html='<h1>Choose a concept</h1>'+note(1)+brief()+'<div class="options">'+concepts().map((c,i)=>opt(c.title,'concept:'+i,s.concept===i,c.text)).join('')+'</div><div class="actions">'+button('NEW CONCEPTS','newConcepts','api')+'</div>';
+ html='<h1>Choose a concept</h1>'+note(1)+brief()+'<div class="options">'+concepts().map((c,i)=>opt(c.title,'concept:'+i,s.concept===i,c.text)).join('')+'</div><div class="actions">'+button('NEW CONCEPTS','newConcepts','api')+'</div>'+researchLinks();
  }else if(view==='propagate'){
  html='<h1>PROPAGATE</h1><div class="card"><div class="kicker">SELECTED CONCEPT</div><p>'+esc(concepts()[s.concept]?.text)+'</p></div><span class="label">STREAM</span><div class="options compact">'+streams.map(v=>opt(v,'stream:'+v,s.stream===v)).join('')+'</div><span class="label">PROP SIZE</span><div class="options compact">'+sizes.map(v=>opt(v,'size:'+v,s.size===v)).join('')+'</div><div class="actions">'+button('CONFIRM','propConfirm','',!s.stream||s.size===null)+'</div>';
  }else if(view==='propConfirm'){
@@ -136,7 +157,7 @@ function render(){
  }else if(view==='accepted'){
  const r=currentReport();html='<h1>Accepted effect</h1>'+brief(true)+effectCard(r)+'<div class="card"><div class="kicker">ACCEPTED AUDIT · PASS '+r.number+'</div><p>'+esc(r.improved)+'</p><p class="muted">Remaining: '+esc(r.remaining)+'</p></div><div class="actions">'+button('INVENT TRICK','invent','api')+'</div>';
  }else if(view==='tricks'){
- html='<h1>Three tricks</h1>'+note(4)+brief()+(s.tricks||[]).map((t,i)=>'<article class="card"><div class="kicker">METHOD DIRECTION '+(i+1)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.effect)+'</p><div class="ortiz">Suggested method</div><p>'+esc(t.method)+'</p><p class="muted">'+esc(t.caution)+'</p></article>').join('')+'<div class="actions">'+button('COPY RESULTS','copy','secondary')+'</div>';
+ html='<h1>Results</h1>'+note(4)+brief()+(s.tricks||[]).map((t,i)=>'<article class="card"><div class="kicker">METHOD DIRECTION '+(i+1)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.effect)+'</p><div class="ortiz">Suggested method</div><p>'+esc(t.method)+'</p><p class="muted">'+esc(t.caution)+'</p></article>').join('')+'<div class="actions">'+button('COPY RESULTS','copy','secondary')+'</div>';
  }
  $('main').innerHTML=html;if(busy) $('main').querySelectorAll('button,textarea').forEach(x=>x.disabled=true);save();
 }
