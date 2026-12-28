@@ -152,7 +152,7 @@ function screenHTML(view){ let html='';
  }else if(view==='accepted'){
  const r=currentReport();html='<h1>Accepted effect</h1>'+brief(true)+effectCard(r)+'<div class="card"><div class="kicker">ACCEPTED AUDIT · PASS '+r.number+'</div><p>'+esc(r.improved)+'</p><p class="muted">Remaining: '+esc(r.remaining)+'</p></div><div class="actions">'+button('INVENT TRICK','invent','api')+'</div>';
  }else if(view==='tricks'){
- html='<h1>Three tricks</h1>'+note(4)+brief()+(s.tricks||[]).map((t,i)=>'<article class="card"><div class="kicker">METHOD DIRECTION '+(i+1)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.effect)+'</p><div class="ortiz">Suggested method</div><p>'+esc(t.method)+'</p><p class="muted">'+esc(t.caution)+'</p></article>').join('')+'<div class="actions">'+button('COPY RESULTS','copy','secondary')+'</div>';
+ html='<h1>Results</h1>'+note(4)+brief()+(s.tricks||[]).map((t,i)=>'<article class="card"><div class="kicker">METHOD DIRECTION '+(i+1)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.effect)+'</p><div class="ortiz">Suggested method</div><p>'+esc(t.method)+'</p><p class="muted">'+esc(t.caution)+'</p></article>').join('')+'<div class="actions">'+button('COPY RESULTS','copy','secondary')+'</div>';
  }
  return html;
 }
