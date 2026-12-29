@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v5.5 Big Table</title>
+<title>THE MAGINE — v5.6 Big Table</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -36,7 +36,7 @@ body.home header{justify-content:center;border:0;padding:3px 0 5px;text-align:ce
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">v5.5 · Big Table</div></div><div class="header-controls"><button class="back" id="home" type="button">HOME</button><button class="back" id="back" type="button">← BACK</button></div></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.6 · Big Table</div></div><div class="header-controls"><button class="back" id="home" type="button">HOME</button><button class="back" id="back" type="button">← BACK</button></div></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div class="scroll-area" id="scroll"><div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main></div>
@@ -48,7 +48,7 @@ body.home header{justify-content:center;border:0;padding:3px 0 5px;text-align:ce
 const original=JSON.parse(document.getElementById('engine-data').textContent);
 const labels=['ABSTRACT','PARADOX'];
 const pools=[original.abstract,original.paradoxes];
-const stages=['START','SPIN','CONCEPTS','PROPAGATE','EFFECT TYPE','DEVELOP','AUDIT','INVENT TRICK'];
+const stages=['START','SPIN','CONCEPTS','PROPAGATE','BRIEF','DEVELOP','AUDIT','INVENT TRICK'];
 const stageOf={home:-1,start:0,spin:1,conceptRequest:2,concepts:2,propagate:3,propConfirm:3,types:4,typeConfirm:4,developRequest:5,effects:5,effectConfirm:5,auditRequest:6,audit:6,accepted:6,inventRequest:7,tricks:7};
 const colors=['#42338c','#244baf','#007caa','#00813e','#6b8100','#ba7900','#d45b00','#c00020'],hues=[245,220,185,115,75,45,25,0];
 const storageKey='the-magine-v55-table',priorStorageKey='the-magine-v5-table';
@@ -93,7 +93,7 @@ function connection(){
 function requiresConnection(){if(access.length>=24)return true;setupOpen=true;connection();status('Enter your access code to connect.',true);return false;}
 function payload(stage){
  const b={spin:labels.map((label,i)=>({label,value:reelName(i),details:reelDetail(i)}))};
- if(stage!=='concepts')Object.assign(b,{concept:s.concepts[s.concept],stream:s.stream,size:s.size,type:s.type});
+ if(stage!=='concepts')Object.assign(b,{concept:s.concepts[s.concept],stream:s.stream,size:s.size,type:'ANY'});
  if(stage==='audit'||stage==='invent'){
   const r=currentReport(),e=r||s.effects[s.effect];
   b.effect={title:e.title,effect:e.effect,conditions:e.conditions};
@@ -174,9 +174,9 @@ function go(view){s.view=view;if(stageOf[view]>=0)s.visits[stageOf[view]]=true;s
 function button(label,action,cls='',disabled=false){return '<button type="button" class="btn '+cls+'" data-action="'+action+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>'}
 function opt(title,action,selected=false,desc=''){return '<button type="button" class="option'+(selected?' selected':'')+'" data-action="'+action+'" aria-pressed="'+selected+'"><span class="option-title">'+esc(title)+'</span>'+(desc?'<span class="desc">'+esc(desc)+'</span>':'')+'</button>'}
 function note(n){return '<div class="notice"><strong>API '+n+' — LIVE</strong> · GPT response.</div>'}
-function brief(open=false){const rows=[...labels.map((v,i)=>[v,reelName(i)]),...(s.concept!==null?[['CONCEPT',concepts()[s.concept].text]]:[]),...(s.stream?[['STREAM',s.stream]]:[]),...(s.size!==null?[['PROPS',s.size]]:[]),...(s.type?[['EFFECT TYPE',s.type]]:[]),...(s.edits?[['EDIT',s.edits]]:[])];return '<details class="brief"'+(open?' open':'')+'><summary>Current state</summary><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>'}
+function brief(open=false){const rows=[...labels.map((v,i)=>[v,reelName(i)]),...(s.concept!==null?[['CONCEPT',concepts()[s.concept].text]]:[]),...(s.stream?[['STREAM',s.stream]]:[]),...(s.size!==null?[['PROPS',s.size]]:[]),...(s.edits?[['EDIT',s.edits]]:[])];return '<details class="brief"'+(open?' open':'')+'><summary>Current state</summary><dl>'+rows.map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl></details>'}
 function effectData(){return s.effects;}
-function effectCard(e,conditions=e.conditions){return '<article class="card"><div class="kicker">EFFECT</div><h2>'+esc(e.title)+'</h2><p>'+esc(e.effect)+'</p><div class="ortiz">Ortiz — proactive design</div><ul>'+conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></article>';}
+function effectCard(e,conditions=e.conditions){return '<article class="card"><div class="kicker">EFFECT'+(e.category?' · '+esc(e.category):'')+'</div><h2>'+esc(e.title)+'</h2><p>'+esc(e.effect)+'</p><div class="ortiz">Ortiz — proactive design</div><ul>'+conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul></article>';}
 function currentReport(){return s.passes[s.passes.length-1]}
 function makeReport(){api('audit');}
 function makeTricks(){api('invent');}
@@ -194,13 +194,11 @@ function screenHTML(view){ let html='';
  }else if(view==='propagate'){
  html='<h1>PROPAGATE</h1><div class="card"><div class="kicker">SELECTED CONCEPT</div><p>'+esc(concepts()[s.concept]?.text)+'</p></div><span class="label">STREAM</span><div class="options compact">'+streams.map(v=>opt(v,'stream:'+v,s.stream===v)).join('')+'</div><span class="label">PROP SIZE</span><div class="options compact">'+sizes.map(v=>opt(v,'size:'+v,s.size===v)).join('')+'</div><div class="actions">'+button('CONFIRM','propConfirm','',!s.stream||s.size===null)+'</div>';
  }else if(view==='propConfirm'){
- html='<h1>Current state</h1>'+brief(true)+'<div class="actions">'+button('EFFECT TYPE','types')+'</div>';
- }else if(view==='types'){
- html='<h1>EFFECT TYPE</h1>'+brief()+'<div class="options">'+opt('ANY','type:ANY',s.type==='ANY','Wild card — leave the type open')+'</div><span class="label">FITZKEE</span><div class="options compact">'+types.slice(1).map(v=>opt(v,'type:'+v,s.type===v)).join('')+'</div>';
- }else if(view==='typeConfirm'){
+ html='<h1>Current state</h1>'+brief(true)+'<div class="actions">'+button('REVIEW BRIEF','types')+'</div>';
+ }else if(view==='types'||view==='typeConfirm'){
  html='<h1>Current state</h1>'+brief(true)+'<div class="actions">'+button('DEVELOP','develop','api')+'</div>';
  }else if(view==='effects'){
- html='<h1>'+(effectData().length?'Choose an effect':'No credible effects found')+'</h1>'+note(2)+brief()+(effectData().length?'<div class="options">'+effectData().map((e,i)=>opt(e.title,'effect:'+i,s.effect===i,e.effect)).join('')+'</div><p class="muted" style="margin-top:12px">Proactive Ortiz conditions are shown when you select an effect.</p>':'<div class="card"><p>'+esc(s.developObstacle||'No effect survived the reality test.')+'</p><p class="muted">Revisit the concept, stream, prop size or effect type, or try again.</p></div>')+developSearchSummary()+'<div class="actions">'+button('DEVELOP AGAIN','newDevelop','api')+'</div>';
+ html='<h1>'+(effectData().length?'Choose an effect':'No credible effects found')+'</h1>'+note(2)+brief()+(effectData().length?'<div class="options">'+effectData().map((e,i)=>opt(e.category?e.title+' · '+e.category:e.title,'effect:'+i,s.effect===i,e.effect)).join('')+'</div><p class="muted" style="margin-top:12px">Proactive Ortiz conditions are shown when you select an effect.</p>':'<div class="card"><p>'+esc(s.developObstacle||'No effect survived the reality test.')+'</p><p class="muted">Revisit the concept, stream or prop size, or try again.</p></div>')+developSearchSummary()+'<div class="actions">'+button('DEVELOP AGAIN','newDevelop','api')+'</div>';
  }else if(view==='effectConfirm'){
  html='<h1>Selected effect</h1>'+note(2)+brief()+effectCard(effectData()[s.effect])+'<div class="actions">'+button('AUDIT','audit','api')+'</div>';
  }else if(view==='audit'){
@@ -213,9 +211,9 @@ function screenHTML(view){ let html='';
  return html;
 }
 function cardView(i){
- switch(i){case 0:return 'start';case 1:return 'spin';case 2:return s.concepts.length?'concepts':'conceptRequest';case 3:return s.concept!==null?'propagate':null;case 4:return s.stream&&s.size!==null?'types':null;case 5:return s.type?((s.effects.length||s.developResearch)?'effects':'developRequest'):null;case 6:return s.effect!==null?(s.passes.length?(s.accepted?'accepted':'audit'):'auditRequest'):null;case 7:return s.accepted&&s.passes.length?(s.tricks?'tricks':'inventRequest'):null;default:return null;}
+ switch(i){case 0:return 'start';case 1:return 'spin';case 2:return s.concepts.length?'concepts':'conceptRequest';case 3:return s.concept!==null?'propagate':null;case 4:return s.stream&&s.size!==null?'typeConfirm':null;case 5:return s.stream&&s.size!==null?((s.effects.length||s.developResearch)?'effects':'developRequest'):null;case 6:return s.effect!==null?(s.passes.length?(s.accepted?'accepted':'audit'):'auditRequest'):null;case 7:return s.accepted&&s.passes.length?(s.tricks?'tricks':'inventRequest'):null;default:return null;}
 }
-function openCard(i){if(busy)return;const view=cardView(i);if(!view){status(['','','','Choose a concept first.','Choose stream and prop size first.','Choose an effect type first.','Develop and select an effect first.','Accept an audit first.'][i]||'Complete the preceding stage first.');return;}status();go(view);}
+function openCard(i){if(busy)return;const view=cardView(i);if(!view){status(['','','','Choose a concept first.','Choose stream and prop size first.','Choose stream and prop size first.','Develop and select an effect first.','Accept an audit first.'][i]||'Complete the preceding stage first.');return;}status();go(view);}
 function sizeMinis(){document.querySelectorAll('.table-card').forEach(el=>el.style.setProperty('--mini-scale',el.clientWidth/440));}
 function tableHTML(){return '<div class="table" aria-label="The Magine table">'+stages.map((name,i)=>{const v=cardView(i),face=!!(s.visits[i]&&v);return '<div class="table-card" role="button" tabindex="0" data-card="'+i+'" aria-label="'+esc(name)+(face?', opened':', face down')+'" style="--card-color:'+colors[i]+';--art-x:'+((i%4)*100/3)+'%;--art-y:'+Math.floor(i/4)*100+'%;--hue:'+hues[i]+'deg;--crop:'+([4,7].includes(i)?'42%':'46%')+'">'+(face?'<div class="face-preview" inert aria-hidden="true"><div class="mini"><div class="mini-title">'+name+'</div>'+screenHTML(v).replace(/\\sid="[^"]*"/g,'')+'</div></div>':'<div class="back-art" aria-hidden="true"></div>')+'</div>';}).join('')+'</div>';}
 function render(){
@@ -227,7 +225,7 @@ function render(){
  if(s.view==='home')requestAnimationFrame(sizeMinis);save();
 }
 function back(){if(busy)return;status();
- const m={conceptRequest:'spin',developRequest:'types',auditRequest:'effects',inventRequest:'accepted',concepts:'spin',propagate:'concepts',propConfirm:'propagate',types:'propConfirm',typeConfirm:'types',effects:'typeConfirm',effectConfirm:'effects',audit:'effectConfirm',accepted:'audit',tricks:'accepted'};
+ const m={conceptRequest:'spin',developRequest:'typeConfirm',auditRequest:'effects',inventRequest:'accepted',concepts:'spin',propagate:'concepts',propConfirm:'propagate',types:'propagate',typeConfirm:'propagate',effects:'typeConfirm',effectConfirm:'effects',audit:'effectConfirm',accepted:'audit',tricks:'accepted'};
  if(m[s.view])go(m[s.view]);
 }
 $('back').onclick=back;
@@ -275,8 +273,8 @@ $('main').addEventListener('click',e=>{
  case 'concept':if(s.concept!==n){s.concept=n;invalidate(2);}go('propagate');break;
  case 'stream':if(s.stream!==v){s.stream=v;invalidate(3);}render();break;
  case 'size':if(s.size!==v){s.size=v;invalidate(3);}render();break;
- case 'propConfirm':if(s.stream&&s.size!==null)go('propConfirm');break;
- case 'types':go('types');break;
+ case 'propConfirm':if(s.stream&&s.size!==null)go('typeConfirm');break;
+ case 'types':go('typeConfirm');break;
  case 'type':if(s.type!==v){s.type=v;invalidate(4);}go('typeConfirm');break;
  case 'develop':if(s.effects.length||s.developResearch)go('effects');else api('develop');break;
  case 'newDevelop':if(s.effect!==null&&!confirm('Develop again? This will replace the selected effect and its audit/results.'))break;api('develop');break;
