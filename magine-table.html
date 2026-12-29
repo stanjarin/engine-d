@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v5.4.1 Big Table</title>
+<title>THE MAGINE — v5.5 Big Table</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -36,7 +36,7 @@ body.home header{justify-content:center;border:0;padding:3px 0 5px;text-align:ce
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">v5.4.1 · Big Table</div></div><div class="header-controls"><button class="back" id="home" type="button">HOME</button><button class="back" id="back" type="button">← BACK</button></div></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.5 · Big Table</div></div><div class="header-controls"><button class="back" id="home" type="button">HOME</button><button class="back" id="back" type="button">← BACK</button></div></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div class="scroll-area" id="scroll"><div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main></div>
@@ -46,19 +46,33 @@ body.home header{justify-content:center;border:0;padding:3px 0 5px;text-align:ce
 <script>
 'use strict';
 const original=JSON.parse(document.getElementById('engine-data').textContent);
-const labels=['ABSTRACT','PARADOX','MOTOR','SCHTICK'];
-const pools=[original.abstract,original.paradoxes,original.motor,original.schticks];
+const labels=['ABSTRACT','PARADOX'];
+const pools=[original.abstract,original.paradoxes];
 const stages=['START','SPIN','CONCEPTS','PROPAGATE','EFFECT TYPE','DEVELOP','AUDIT','INVENT TRICK'];
 const stageOf={home:-1,start:0,spin:1,conceptRequest:2,concepts:2,propagate:3,propConfirm:3,types:4,typeConfirm:4,developRequest:5,effects:5,effectConfirm:5,auditRequest:6,audit:6,accepted:6,inventRequest:7,tricks:7};
 const colors=['#42338c','#244baf','#007caa','#00813e','#6b8100','#ba7900','#d45b00','#c00020'],hues=[245,220,185,115,75,45,25,0];
-const storageKey='the-magine-v5-table';
+const storageKey='the-magine-v55-table',priorStorageKey='the-magine-v5-table';
 const types=['ANY','Production','Vanish','Transposition','Transformation','Penetration','Restoration','Animation','Anti-gravity','Attraction / Repulsion','Sympathetic Reaction','Invulnerability','Physical Anomaly','Spectator Failure','Control / Influence','Identification','Thought Reading','Thought Transmission','Prediction','Extra-Sensory Perception'];
 const streams=['THINGS','THOUGHTS','CARDS','PHONE'];
 const sizes=['0','TINY','SMALL','BIG'];
-const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS'),original.motor.indexOf('Sympathetic Reaction'),original.schticks.findIndex(x=>x[0]==='Theme / Variation')];
-const initial=()=>({view:'home',visits:{},reels:[...originalSample],locks:[false,false,false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[],research:null,developResearch:null,developObstacle:'',methodResearch:null});
+const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS')];
+const initial=()=>({view:'home',visits:{},reels:[...originalSample],locks:[false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[],research:null,developResearch:null,developObstacle:'',methodResearch:null});
 let s=initial(),storageOK=true;
-try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved&&stageOf[saved.view]!==undefined&&Array.isArray(saved.reels)&&saved.reels.length===4&&saved.reels.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length)){s={...initial(),...saved};}}catch{storageOK=false}
+try{
+ const validReels=reels=>Array.isArray(reels)&&reels.length===2&&reels.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length);
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(saved&&stageOf[saved.view]!==undefined&&validReels(saved.reels)&&Array.isArray(saved.locks)&&saved.locks.length===2){s={...initial(),...saved};}
+ else if(!saved){
+  // A separate experimental brief; leave the previous four-reel brief intact.
+  const prior=JSON.parse(localStorage.getItem(priorStorageKey));
+  if(prior){
+   if(validReels(prior.reels?.slice(0,2)))s.reels=prior.reels.slice(0,2);
+   if(Array.isArray(prior.locks)&&prior.locks.length>=2)s.locks=prior.locks.slice(0,2).map(Boolean);
+   if(Number.isFinite(prior.calls)&&prior.calls>=0)s.calls=prior.calls;
+   if(Number.isFinite(prior.usage)&&prior.usage>=0)s.usage=prior.usage;
+  }
+ }
+}catch{storageOK=false}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(s));}catch{storageOK=false}}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,13 +182,13 @@ function makeReport(){api('audit');}
 function makeTricks(){api('invent');}
 function screenHTML(view){ let html='';
  if(view==='start'){
- html='<h1>START</h1><p>THE MAGINE is a machine for inventing magic. Begin with a spin of four ideas. Lock the ones you like, or spin again. Turn those ideas into concepts, choose one, and decide what form it should take. Develop effects, strengthen them through an audit, and invent tricks if you wish.</p><p>Return to the table with HOME at any stage. Turn over a card to revisit it. A blue action button requests GPT; simply opening a card does not. You can stop at any stage and use the ideas you have.</p><div class="actions">'+button('SPIN','begin')+'</div>';
+ html='<h1>START</h1><p>THE MAGINE is a machine for inventing magic. Begin with a spin of two ideas: ABSTRACT and PARADOX. Lock the ones you like, or spin again. Turn those ideas into concepts, choose one, and decide what form it should take. Develop effects, strengthen them through an audit, and invent tricks if you wish.</p><p>Return to the table with HOME at any stage. Turn over a card to revisit it. A blue action button requests GPT; simply opening a card does not. You can stop at any stage and use the ideas you have.</p><div class="actions">'+button('SPIN','begin')+'</div>';
  }else if(view==='conceptRequest'){html='<h1>CONCEPTS</h1>'+brief(true)+'<div class="actions">'+button('CONCEPTS','concepts','api')+'</div>';
  }else if(view==='developRequest'){html='<h1>DEVELOP</h1>'+brief(true)+'<div class="actions">'+button('DEVELOP','develop','api')+'</div>';
  }else if(view==='auditRequest'){html='<h1>AUDIT</h1>'+brief()+effectCard(effectData()[s.effect])+'<div class="actions">'+button('AUDIT','audit','api')+'</div>';
  }else if(view==='inventRequest'){html='<h1>INVENT TRICK</h1>'+brief(true)+effectCard(currentReport())+'<div class="actions">'+button('INVENT TRICK','invent','api')+'</div>';
  }else if(view==='spin'){
- html='<h1>SPIN</h1><div class="grid">'+labels.map((label,i)=>{const [sub,detail]=reelDetail(i);return '<section class="reel'+(s.locks[i]?' held':'')+'"><div class="reel-top"><span>'+label+'</span><button type="button" class="lock" data-action="lock:'+i+'" aria-label="'+(s.locks[i]?'Unlock ':'Lock ')+label+'" aria-pressed="'+s.locks[i]+'">'+(s.locks[i]?'LOCKED':'LOCK')+'</button></div><div class="reel-value">'+esc(reelName(i))+'</div>'+(sub?'<div class="reel-sub">'+esc(sub)+'</div>':'')+(detail?'<details><summary>Details</summary><p>'+esc(detail)+'</p></details>':'')+'</section>'}).join('')+'</div><div class="actions">'+button('RESPIN','spin','',s.locks.every(Boolean))+button('CONCEPTS','concepts','api')+'</div><div class="row" style="margin-top:8px">'+button('UNLOCK ALL','unlock','secondary smallbtn')+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div><p class="no-api">'+s.spins+' spins · original Engine D reels</p>';
+ html='<h1>SPIN</h1><div class="grid">'+labels.map((label,i)=>{const [sub,detail]=reelDetail(i);return '<section class="reel'+(s.locks[i]?' held':'')+'"><div class="reel-top"><span>'+label+'</span><button type="button" class="lock" data-action="lock:'+i+'" aria-label="'+(s.locks[i]?'Unlock ':'Lock ')+label+'" aria-pressed="'+s.locks[i]+'">'+(s.locks[i]?'LOCKED':'LOCK')+'</button></div><div class="reel-value">'+esc(reelName(i))+'</div>'+(sub?'<div class="reel-sub">'+esc(sub)+'</div>':'')+(detail?'<details><summary>Details</summary><p>'+esc(detail)+'</p></details>':'')+'</section>'}).join('')+'</div><div class="actions">'+button('RESPIN','spin','',s.locks.every(Boolean))+button('CONCEPTS','concepts','api')+'</div><div class="row" style="margin-top:8px">'+button('UNLOCK ALL','unlock','secondary smallbtn')+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div><p class="no-api">'+s.spins+' spins · ABSTRACT + PARADOX</p>';
  }else if(view==='concepts'){
  html='<h1>Choose a concept</h1>'+note(1)+brief()+'<div class="options">'+concepts().map((c,i)=>opt(c.title,'concept:'+i,s.concept===i,c.text)).join('')+'</div><div class="actions">'+button('NEW CONCEPTS','newConcepts','api')+'</div>'+researchLinks();
  }else if(view==='propagate'){
