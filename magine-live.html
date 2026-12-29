@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v5.7 live</title>
+<title>THE MAGINE — v5.8 live</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -21,7 +21,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">v5.7 · Fitzkee exploration</div></div><button class="back" id="back" type="button">← BACK</button></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.8 · semantic EXPLORE</div></div><button class="back" id="back" type="button">← BACK</button></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main>
@@ -33,14 +33,14 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 const original=JSON.parse(document.getElementById('engine-data').textContent);
 const labels=['ABSTRACT','PARADOX'];
 const pools=[original.abstract,original.paradoxes];
-const stages=['SPIN','CONCEPTS','SELECT','PROPAGATE','BRIEF','DEVELOP','AUDIT','INVENT TRICK'];
+const stages=['SPIN','CONCEPTS','SELECT','PROPAGATE','EXPLORE','DEVELOP','AUDIT','INVENT TRICK'];
 const stageOf={spin:0,conceptRequest:1,concepts:1,select:2,propagate:3,propConfirm:3,types:4,typeConfirm:4,developRequest:5,effects:5,effectConfirm:5,auditRequest:6,audit:6,accepted:6,inventRequest:7,tricks:7};
 const storageKey='the-magine-v55-live',priorStorageKey='the-magine-v41-live';
 const types=['ANY','Production','Vanish','Transposition','Transformation','Penetration','Restoration','Animation','Anti-gravity','Attraction / Repulsion','Sympathetic Reaction','Invulnerability','Physical Anomaly','Spectator Failure','Control / Influence','Identification','Thought Reading','Thought Transmission','Prediction','Extra-Sensory Perception'];
 const streams=['THINGS','THOUGHTS','CARDS','PHONE'];
 const sizes=['0','TINY','SMALL','BIG'];
 const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS')];
-const initial=()=>({view:'spin',reels:[...originalSample],locks:[false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[],research:null,developResearch:null,developObstacle:'',methodResearch:null});
+const initial=()=>({view:'spin',reels:[...originalSample],locks:[false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],exploration:[],effects:[],research:null,developResearch:null,developObstacle:'',methodResearch:null});
 let s=initial(),storageOK=true;
 try{
  const validReels=reels=>Array.isArray(reels)&&reels.length===2&&reels.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length);
@@ -78,6 +78,7 @@ function requiresConnection(){if(access.length>=24)return true;setupOpen=true;co
 function payload(stage){
  const b={spin:labels.map((label,i)=>({label,value:reelName(i),details:reelDetail(i)}))};
  if(stage!=='concepts')Object.assign(b,{concept:s.concepts[s.concept],stream:s.stream,size:s.size,type:'ANY'});
+ if(stage==='develop')b.exploration=s.exploration;
  if(stage==='audit'||stage==='invent'){
   const r=currentReport(),e=r||s.effects[s.effect];
   b.effect={title:e.title,effect:e.effect,conditions:e.conditions};
@@ -122,7 +123,7 @@ function methodReferenceList(refs,label){
 function fitzkeeSummary(r){
  if(!Array.isArray(r.ideas)||!r.ideas.length)return '';
  const drafted=new Set(r.draftCategories||[]), retained=new Set(r.retainedCategories||[]);
- return '<details class="brief"><summary>FITZKEE EXPLORATION · '+r.ideas.length+' preliminary ideas</summary><p class="muted">Creative possibilities before method research and elimination. These are not tested tricks.</p><ol>'+r.ideas.map(x=>'<li><strong>'+esc(x.category)+'</strong> · '+esc(retained.has(x.category)?'Retained':drafted.has(x.category)?'Did not pass reality test':'Not developed')+'<p>'+esc(x.idea)+'</p></li>').join('')+'</ol></details>';
+ return '<details class="brief"><summary>FITZKEE EXPLORATION · '+r.ideas.length+' preliminary ideas</summary><p class="muted">Creative possibilities before method research and elimination. These are not tested tricks.</p><ol>'+r.ideas.map(x=>'<li><strong>'+esc(x.category)+'</strong> · '+esc(retained.has(x.category)?'Retained':drafted.has(x.category)?'Did not pass reality test':'Not developed')+'<p>'+esc(x.idea)+'</p>'+(x.interpretation_id&&r.interpretations?.[Number(x.interpretation_id.slice(1))-1]?'<p class="muted">From: '+esc(r.interpretations[Number(x.interpretation_id.slice(1))-1].title)+'</p>':'')+'</li>').join('')+'</ol></details>';
 }
 function developSearchSummary(){
  const r=s.developResearch;
@@ -138,21 +139,22 @@ async function api(stage){
  if(busy||!requiresConnection())return;
  busy=true;status('Contacting GPT…');render();
  try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({stage,brief:payload(stage),progress:stage==='concepts'||stage==='develop'||stage==='invent'})});
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({stage,brief:payload(stage),progress:stage==='concepts'||stage==='explore'||stage==='develop'||stage==='invent'})});
   const result=await apiResult(response);if(!response.ok||!result.data){if(result.usage?.requests){s.calls+=result.usage.requests;s.usage+=(result.usage.total_tokens||0);save();}throw new Error(result.error||'Request failed.');}
   const d=result.data;
   if(stage==='concepts'){invalidate(1);s.concepts=d.concepts;s.research=result.research||null;}
+  if(stage==='explore'){if(!Array.isArray(d.interpretations)||d.interpretations.length!==6)throw new Error('Invalid exploration result.');invalidate(4);s.exploration=d.interpretations;}
   if(stage==='develop'){invalidate(4);s.effects=d.effects;s.developResearch=result.developResearch||null;s.developObstacle=d.obstacle||'';}
   if(stage==='audit'){s.passes.push({...d,number:s.passes.length+1,edit:s.edits,methodCompatible:result.auditCompatibility!==false});s.accepted=false;s.tricks=null;s.methodResearch=null;s.editing=false;}
   if(stage==='invent'){s.tricks=d.tricks;s.methodResearch=result.methodResearch||null;}
   s.calls+=(result.usage?.requests||1);s.usage+=(result.usage?.total_tokens||0);
-  status();go({concepts:'concepts',develop:'effects',audit:'audit',invent:'tricks'}[stage]);
+  status();go({concepts:'concepts',explore:'typeConfirm',develop:'effects',audit:'audit',invent:'tricks'}[stage]);
  }catch(e){const msg=e.message||'Connection failed';status('API: '+msg+(/no automatic retry/i.test(msg)?'':' No automatic retry.'),true);}
  finally{busy=false;render();}
 }
 function invalidate(from){
  if(from<=1){s.concept=null;s.concepts=[];s.research=null;}
- if(from<=2){s.stream=null;s.size=null;}
+ if(from<=2){s.stream=null;s.size=null;s.exploration=[];}
  if(from<=3)s.type=null;
  if(from<=4){s.effect=null;s.effects=[];s.developResearch=null;s.developObstacle='';}
  if(from<=5){s.passes=[];s.edits='';s.draftEdit='';s.editing=false;s.accepted=false;s.tricks=null;s.methodResearch=null;}
@@ -161,12 +163,12 @@ function go(view){s.view=view;save();render();window.scrollTo({top:0,behavior:'i
 
 function stageView(i){
  const chosen=!!s.concepts[s.concept], props=chosen&&!!s.stream&&s.size!==null, typed=props, selected=typed&&!!s.effects[s.effect];
- switch(i){case 0:return 'spin';case 1:return s.concepts.length?'concepts':'conceptRequest';case 2:return s.concepts.length?'select':null;case 3:return chosen?'propagate':null;case 4:return props?'typeConfirm':null;case 5:return typed?((s.effects.length||s.developResearch)?'effects':'developRequest'):null;case 6:return selected?(s.passes.length?(s.accepted?'accepted':'audit'):'auditRequest'):null;case 7:return selected&&s.accepted&&s.passes.length?(s.tricks?'tricks':'inventRequest'):null;default:return null;}
+ switch(i){case 0:return 'spin';case 1:return s.concepts.length?'concepts':'conceptRequest';case 2:return s.concepts.length?'select':null;case 3:return chosen?'propagate':null;case 4:return props?'typeConfirm':null;case 5:return typed?((s.effects.length||s.developResearch)?'effects':s.exploration.length===6?'developRequest':null):null;case 6:return selected?(s.passes.length?(s.accepted?'accepted':'audit'):'auditRequest'):null;case 7:return selected&&s.accepted&&s.passes.length?(s.tricks?'tricks':'inventRequest'):null;default:return null;}
 }
 function openStage(i){
  if(busy)return;
  const view=stageView(i);
- if(!view){status(['','','Generate concepts first.','Choose a concept first.','Choose stream and prop size first.','Choose stream and prop size first.','Develop and select an effect first.','Accept an audit first.'][i]||'Complete the preceding stage first.');return;}
+ if(!view){status(['','','Generate concepts first.','Choose a concept first.','Choose stream and prop size first.','Complete EXPLORE first.','Develop and select an effect first.','Accept an audit first.'][i]||'Complete the preceding stage first.');return;}
  status();if(view!==s.view)go(view);
 }
 function button(label,action,cls='',disabled=false){return '<button type="button" class="btn '+cls+'" data-action="'+action+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>'}
@@ -201,19 +203,19 @@ function render(){
  }else if(view==='propagate'){
  html='<h1>PROPAGATE</h1><div class="card"><div class="kicker">SELECTED CONCEPT</div><p>'+esc(concepts()[s.concept]?.text)+'</p></div><span class="label">STREAM</span><div class="options compact">'+streams.map(v=>opt(v,'stream:'+v,s.stream===v)).join('')+'</div><span class="label">PROP SIZE</span><div class="options compact">'+sizes.map(v=>opt(v,'size:'+v,s.size===v)).join('')+'</div><div class="actions">'+button('CONFIRM','propConfirm','',!s.stream||s.size===null)+'</div>';
  }else if(view==='propConfirm'){
- html='<h1>Current state</h1>'+brief(true)+'<div class="actions">'+button('REVIEW BRIEF','types')+'</div>';
+ html='<h1>Current state</h1>'+brief(true)+'<div class="actions">'+button('EXPLORE','types')+'</div>';
  }else if(view==='types'||view==='typeConfirm'){
- html='<h1>Current state</h1>'+brief(true)+'<div class="actions">'+button('DEVELOP','develop','api')+'</div>';
+ html='<h1>EXPLORE</h1>'+(s.exploration.length===6?note(2):'')+brief(s.exploration.length!==6)+(s.exploration.length===6?'<div class="options">'+s.exploration.map(x=>'<article class="card"><h2>'+esc(x.title)+'</h2><p>'+esc(x.principle)+'</p><p class="muted">'+esc(x.example)+'</p></article>').join('')+'</div><div class="actions">'+button('DEVELOP','develop','api')+button('EXPLORE AGAIN','newExplore','secondary')+'</div>':'<p>Six different meanings of the concept. No magic effects or methods yet.</p><div class="actions">'+button('EXPLORE','explore','api')+'</div>');
  }else if(view==='effects'){
- html='<h1>'+(effectData().length?'Choose an effect':'No credible effects found')+'</h1>'+note(2)+brief()+(effectData().length?'<div class="options">'+effectData().map((e,i)=>opt(e.category?e.title+' · '+e.category:e.title,'effect:'+i,s.effect===i,e.effect)).join('')+'</div><p class="muted" style="margin-top:12px">Proactive Ortiz conditions are shown when you select an effect.</p>':'<div class="card"><p>'+esc(s.developObstacle||'No effect survived the reality test.')+'</p><p class="muted">Revisit the concept, stream or prop size, or try again.</p></div>')+developSearchSummary()+'<div class="actions">'+button('DEVELOP AGAIN','newDevelop','api')+'</div>';
+ html='<h1>'+(effectData().length?'Choose an effect':'No credible effects found')+'</h1>'+note(3)+brief()+(effectData().length?'<div class="options">'+effectData().map((e,i)=>opt(e.category?e.title+' · '+e.category:e.title,'effect:'+i,s.effect===i,e.effect)).join('')+'</div><p class="muted" style="margin-top:12px">Proactive Ortiz conditions are shown when you select an effect.</p>':'<div class="card"><p>'+esc(s.developObstacle||'No effect survived the reality test.')+'</p><p class="muted">Revisit the concept, stream or prop size, or try again.</p></div>')+developSearchSummary()+'<div class="actions">'+(s.exploration.length===6?button('DEVELOP AGAIN','newDevelop','api'):button('EXPLORE FIRST','types'))+'</div>';
  }else if(view==='effectConfirm'){
- html='<h1>Selected effect</h1>'+note(2)+brief()+effectCard(effectData()[s.effect])+'<div class="actions">'+button('AUDIT','audit','api')+'</div>';
+ html='<h1>Selected effect</h1>'+note(3)+brief()+effectCard(effectData()[s.effect])+'<div class="actions">'+button('AUDIT','audit','api')+'</div>';
  }else if(view==='audit'){
- const r=currentReport();html='<h1>AUDIT</h1>'+note(3)+brief()+'<div class="card"><div class="kicker">CURRENT EFFECT · PASS '+r.number+'</div><h2>'+esc(r.title)+'</h2><p>'+esc(r.effect)+'</p><div class="ortiz">Ortiz — reactive audit</div><h2 style="font-size:15px">Suggested improvement</h2><p>'+esc(r.improved)+'</p><h2 style="font-size:15px">Remaining weakness</h2><p>'+esc(r.remaining)+'</p><div class="ortiz">Revised conditions</div><ul>'+r.conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'+(r.edit?'<div class="ortiz">Your additional constraint</div><p>'+esc(r.edit)+'</p>':'')+(r.methodCompatible===false&&r.edit?'<p class="muted">Revise or remove the conflicting edit before accepting.</p>':'')+'</div>'+(s.editing?'<label class="label" for="edit">EDIT THE BRIEF</label><textarea id="edit" class="editfield" placeholder="Add a constraint or an idea…">'+esc(s.draftEdit)+'</textarea>':'')+'<div class="actions">'+button('ACCEPT','accept','',s.editing||(r.methodCompatible===false&&!!r.edit))+button(s.editing?'REFINE WITH EDIT':'REFINE','refine','api')+button(s.editing?'CANCEL EDIT':'EDIT','edit','secondary')+'</div>';
+ const r=currentReport();html='<h1>AUDIT</h1>'+note(4)+brief()+'<div class="card"><div class="kicker">CURRENT EFFECT · PASS '+r.number+'</div><h2>'+esc(r.title)+'</h2><p>'+esc(r.effect)+'</p><div class="ortiz">Ortiz — reactive audit</div><h2 style="font-size:15px">Suggested improvement</h2><p>'+esc(r.improved)+'</p><h2 style="font-size:15px">Remaining weakness</h2><p>'+esc(r.remaining)+'</p><div class="ortiz">Revised conditions</div><ul>'+r.conditions.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'+(r.edit?'<div class="ortiz">Your additional constraint</div><p>'+esc(r.edit)+'</p>':'')+(r.methodCompatible===false&&r.edit?'<p class="muted">Revise or remove the conflicting edit before accepting.</p>':'')+'</div>'+(s.editing?'<label class="label" for="edit">EDIT THE BRIEF</label><textarea id="edit" class="editfield" placeholder="Add a constraint or an idea…">'+esc(s.draftEdit)+'</textarea>':'')+'<div class="actions">'+button('ACCEPT','accept','',s.editing||(r.methodCompatible===false&&!!r.edit))+button(s.editing?'REFINE WITH EDIT':'REFINE','refine','api')+button(s.editing?'CANCEL EDIT':'EDIT','edit','secondary')+'</div>';
  }else if(view==='accepted'){
  const r=currentReport();html='<h1>Accepted effect</h1>'+brief(true)+effectCard(r)+'<div class="card"><div class="kicker">ACCEPTED AUDIT · PASS '+r.number+'</div><p>'+esc(r.improved)+'</p><p class="muted">Remaining: '+esc(r.remaining)+'</p></div><div class="actions">'+button('INVENT TRICK','invent','api')+'</div>';
  }else if(view==='tricks'){
- html='<h1>Results</h1>'+note(4)+brief()+(s.tricks||[]).map((t,i)=>'<article class="card"><div class="kicker">METHOD DIRECTION '+(i+1)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.effect)+'</p><div class="ortiz">Suggested method</div><p>'+esc(t.method)+'</p><p class="muted">'+esc(t.caution)+'</p>'+methodReferenceList(t.references,'Method references')+'</article>').join('')+methodSearchSummary()+'<div class="actions">'+button('RESEARCH METHODS AGAIN','newTricks','api')+button('COPY RESULTS','copy','secondary')+'</div>';
+ html='<h1>Results</h1>'+note(5)+brief()+(s.tricks||[]).map((t,i)=>'<article class="card"><div class="kicker">METHOD DIRECTION '+(i+1)+'</div><h2>'+esc(t.title)+'</h2><p>'+esc(t.effect)+'</p><div class="ortiz">Suggested method</div><p>'+esc(t.method)+'</p><p class="muted">'+esc(t.caution)+'</p>'+methodReferenceList(t.references,'Method references')+'</article>').join('')+methodSearchSummary()+'<div class="actions">'+button('RESEARCH METHODS AGAIN','newTricks','api')+button('COPY RESULTS','copy','secondary')+'</div>';
  }
  $('main').innerHTML=html;if(busy) $('main').querySelectorAll('button,textarea').forEach(x=>x.disabled=true);save();
 }
@@ -264,8 +266,10 @@ $('main').addEventListener('click',e=>{
  case 'propConfirm':if(s.stream&&s.size!==null)go('typeConfirm');break;
  case 'types':go('typeConfirm');break;
  case 'type':if(s.type!==v){s.type=v;invalidate(4);}go('typeConfirm');break;
- case 'develop':if(s.effects.length||s.developResearch)go('effects');else api('develop');break;
- case 'newDevelop':if(s.effect!==null&&!confirm('Develop again? This will replace the selected effect and its audit/results.'))break;api('develop');break;
+ case 'explore':if(s.exploration.length===6)go('typeConfirm');else if(s.effect===null||confirm('Explore? New interpretations will replace the selected effect and audit/results.'))api('explore');break;
+ case 'newExplore':if(s.effect!==null&&!confirm('Explore again? This will replace the selected effect and its audit/results.'))break;api('explore');break;
+ case 'develop':if(s.exploration.length!==6)go('typeConfirm');else if(s.effects.length||s.developResearch)go('effects');else api('develop');break;
+ case 'newDevelop':if(s.exploration.length!==6){go('typeConfirm');break;}if(s.effect!==null&&!confirm('Develop again? This will replace the selected effect and its audit/results.'))break;api('develop');break;
  case 'effect':if(s.effect!==n){s.effect=n;invalidate(5);}go('effectConfirm');break;
  case 'audit':if(s.passes.length)go('audit');else makeReport();break;
  case 'edit':s.editing=!s.editing;s.draftEdit=s.edits;render();if(s.editing)$('edit').focus();break;
