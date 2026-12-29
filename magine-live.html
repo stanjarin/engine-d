@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v5.4.1 live</title>
+<title>THE MAGINE — v5.5 live</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -21,7 +21,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">v5.4.1 · mechanism-led develop</div></div><button class="back" id="back" type="button">← BACK</button></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.5 · two-reel SPIN</div></div><button class="back" id="back" type="button">← BACK</button></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main>
@@ -31,18 +31,32 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 <script>
 'use strict';
 const original=JSON.parse(document.getElementById('engine-data').textContent);
-const labels=['ABSTRACT','PARADOX','MOTOR','SCHTICK'];
-const pools=[original.abstract,original.paradoxes,original.motor,original.schticks];
+const labels=['ABSTRACT','PARADOX'];
+const pools=[original.abstract,original.paradoxes];
 const stages=['SPIN','CONCEPTS','SELECT','PROPAGATE','EFFECT TYPE','DEVELOP','AUDIT','INVENT TRICK'];
 const stageOf={spin:0,conceptRequest:1,concepts:1,select:2,propagate:3,propConfirm:3,types:4,typeConfirm:4,developRequest:5,effects:5,effectConfirm:5,auditRequest:6,audit:6,accepted:6,inventRequest:7,tricks:7};
-const storageKey='the-magine-v41-live';
+const storageKey='the-magine-v55-live',priorStorageKey='the-magine-v41-live';
 const types=['ANY','Production','Vanish','Transposition','Transformation','Penetration','Restoration','Animation','Anti-gravity','Attraction / Repulsion','Sympathetic Reaction','Invulnerability','Physical Anomaly','Spectator Failure','Control / Influence','Identification','Thought Reading','Thought Transmission','Prediction','Extra-Sensory Perception'];
 const streams=['THINGS','THOUGHTS','CARDS','PHONE'];
 const sizes=['0','TINY','SMALL','BIG'];
-const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS'),original.motor.indexOf('Sympathetic Reaction'),original.schticks.findIndex(x=>x[0]==='Theme / Variation')];
-const initial=()=>({view:'spin',reels:[...originalSample],locks:[false,false,false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[],research:null,developResearch:null,developObstacle:'',methodResearch:null});
+const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS')];
+const initial=()=>({view:'spin',reels:[...originalSample],locks:[false,false],spins:0,concept:null,stream:null,size:null,type:null,effect:null,passes:[],edits:'',draftEdit:'',editing:false,accepted:false,tricks:null,calls:0,usage:0,concepts:[],effects:[],research:null,developResearch:null,developObstacle:'',methodResearch:null});
 let s=initial(),storageOK=true;
-try{const saved=JSON.parse(localStorage.getItem(storageKey));if(saved&&stageOf[saved.view]!==undefined&&Array.isArray(saved.reels)&&saved.reels.length===4&&saved.reels.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length)){s={...initial(),...saved};}}catch{storageOK=false}
+try{
+ const validReels=reels=>Array.isArray(reels)&&reels.length===2&&reels.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length);
+ const saved=JSON.parse(localStorage.getItem(storageKey));
+ if(saved&&stageOf[saved.view]!==undefined&&validReels(saved.reels)&&Array.isArray(saved.locks)&&saved.locks.length===2){s={...initial(),...saved};}
+ else if(!saved){
+  // A separate experimental brief; leave the previous four-reel brief intact.
+  const prior=JSON.parse(localStorage.getItem(priorStorageKey));
+  if(prior){
+   if(validReels(prior.reels?.slice(0,2)))s.reels=prior.reels.slice(0,2);
+   if(Array.isArray(prior.locks)&&prior.locks.length>=2)s.locks=prior.locks.slice(0,2).map(Boolean);
+   if(Number.isFinite(prior.calls)&&prior.calls>=0)s.calls=prior.calls;
+   if(Number.isFinite(prior.usage)&&prior.usage>=0)s.usage=prior.usage;
+  }
+ }
+}catch{storageOK=false}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(s));}catch{storageOK=false}}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -168,7 +182,7 @@ function render(){
  $('stage').innerHTML='<div class="stage-name">'+esc(stageLabel)+'</div>';
  let html='';
  if(view==='spin'){
- html='<h1>SPIN</h1><div class="grid">'+labels.map((label,i)=>{const [sub,detail]=reelDetail(i);return '<section class="reel'+(s.locks[i]?' held':'')+'"><div class="reel-top"><span>'+label+'</span><button type="button" class="lock" data-action="lock:'+i+'" aria-label="'+(s.locks[i]?'Unlock ':'Lock ')+label+'" aria-pressed="'+s.locks[i]+'">'+(s.locks[i]?'LOCKED':'LOCK')+'</button></div><div class="reel-value">'+esc(reelName(i))+'</div>'+(sub?'<div class="reel-sub">'+esc(sub)+'</div>':'')+(detail?'<details><summary>Details</summary><p>'+esc(detail)+'</p></details>':'')+'</section>'}).join('')+'</div><div class="actions">'+button('RESPIN','spin','',s.locks.every(Boolean))+button('CONCEPTS','concepts','api')+'</div><div class="row" style="margin-top:8px">'+button('UNLOCK ALL','unlock','secondary smallbtn')+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div><p class="no-api">'+s.spins+' spins · original Engine D reels</p>';
+ html='<h1>SPIN</h1><div class="grid">'+labels.map((label,i)=>{const [sub,detail]=reelDetail(i);return '<section class="reel'+(s.locks[i]?' held':'')+'"><div class="reel-top"><span>'+label+'</span><button type="button" class="lock" data-action="lock:'+i+'" aria-label="'+(s.locks[i]?'Unlock ':'Lock ')+label+'" aria-pressed="'+s.locks[i]+'">'+(s.locks[i]?'LOCKED':'LOCK')+'</button></div><div class="reel-value">'+esc(reelName(i))+'</div>'+(sub?'<div class="reel-sub">'+esc(sub)+'</div>':'')+(detail?'<details><summary>Details</summary><p>'+esc(detail)+'</p></details>':'')+'</section>'}).join('')+'</div><div class="actions">'+button('RESPIN','spin','',s.locks.every(Boolean))+button('CONCEPTS','concepts','api')+'</div><div class="row" style="margin-top:8px">'+button('UNLOCK ALL','unlock','secondary smallbtn')+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div><p class="no-api">'+s.spins+' spins · ABSTRACT + PARADOX</p>';
  }else if(view==='conceptRequest'){
  html='<h1>CONCEPTS</h1>'+brief(true)+'<div class="actions">'+button('CONCEPTS','concepts','api')+'</div>';
  }else if(view==='developRequest'){
