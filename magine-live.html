@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
 <meta name="theme-color" content="#f5f3ed">
-<title>THE MAGINE — v5.4 live</title>
+<title>THE MAGINE — v5.4.1 live</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -21,7 +21,7 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 </head>
 <body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">v5.4 · mechanism-led develop</div></div><button class="back" id="back" type="button">← BACK</button></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.4.1 · mechanism-led develop</div></div><button class="back" id="back" type="button">← BACK</button></header>
 <nav id="progress" class="stages" aria-label="Stages"></nav>
 <div id="stage"></div>
 <div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main>
@@ -108,7 +108,7 @@ function methodReferenceList(refs,label){
 function developSearchSummary(){
  const r=s.developResearch;
  if(!r)return '<p class="muted">These effects predate the reality test. Use DEVELOP AGAIN to research and screen fresh candidates.</p>';
- return '<details class="brief"><summary>REALITY TEST · '+Number(r.candidates||0)+' candidates · '+Number(r.retained||0)+' retained</summary><p>Mechanisms researched using GPT library and '+Number(r.searches||0)+' web search operation(s). These are proposals, not physically tested tricks.</p>'+ (methodReferenceList(r.sources,'Research sources')||'<p>No cited web sources; GPT library was still considered.</p>')+'</details>';
+ return '<details class="brief"><summary>REALITY TEST · '+Number(r.candidates||0)+' candidates · '+Number(r.retained||0)+' retained</summary>'+ (r.discarded?'<p>'+Number(r.discarded)+' unusable draft pair(s) discarded before reality testing.</p>':'')+'<p>Mechanisms researched using GPT library and '+Number(r.searches||0)+' web search operation(s). These are proposals, not physically tested tricks.</p>'+ (methodReferenceList(r.sources,'Research sources')||'<p>No cited web sources; GPT library was still considered.</p>')+'</details>';
 }
 function methodSearchSummary(){
  const r=s.methodResearch;if(!r)return '<p class="muted">This result has no live method research attached.</p>';
@@ -128,7 +128,7 @@ async function api(stage){
   if(stage==='invent'){s.tricks=d.tricks;s.methodResearch=result.methodResearch||null;}
   s.calls+=(result.usage?.requests||1);s.usage+=(result.usage?.total_tokens||0);
   status();go({concepts:'concepts',develop:'effects',audit:'audit',invent:'tricks'}[stage]);
- }catch(e){status('API: '+(e.message||'Connection failed')+' No automatic retry.',true);}
+ }catch(e){const msg=e.message||'Connection failed';status('API: '+msg+(/no automatic retry/i.test(msg)?'':' No automatic retry.'),true);}
  finally{busy=false;render();}
 }
 function invalidate(from){
