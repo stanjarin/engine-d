@@ -99,9 +99,34 @@ function brief(open=false){return '<details class="brief"'+(open?' open':'')+'><
 function spinHTML(){
  return '<h1>SPIN</h1><div class="grid"><section class="reel"><div class="reel-top"><span>ABSTRACT</span></div><div class="reel-value">'+esc(reelName(0))+'</div><label for="abstract-choice" class="muted">Choose an abstract</label><select class="abstract-select" id="abstract-choice">'+pools[0].map((a,i)=>'<option value="'+i+'"'+(i===s.reels[0]?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select></section></div><div class="actions">'+button('RESPIN','spin')+button('EXPLORE','openExplore')+'</div><div class="row" style="margin-top:8px">'+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div>';
 }
+let copyBoxOpen=false;
+function resultsText(){
+ if(!s.pass1)return '';
+ const lines=['THE MAGINE v5.14 — Experimental','ABSTRACT: '+reelName(0),'','SEMANTIC ASSOCIATIONS',s.pass1.associations.join(' · '),'','PASS 1 — ORDINARY REALITY'];
+ s.pass1.relationships.forEach((x,i)=>lines.push('',(i+1)+'. '+x.title+' ('+x.domain+')',x.statement));
+ lines.push('','PASS 2 — LOGIC CLASHES');
+ if(s.exploration.length===6)s.exploration.forEach((x,i)=>lines.push('',(i+1)+'. '+x.title,x.principle,x.example));
+ else lines.push('Not completed.');
+ return lines.join('\n');
+}
+async function copyResults(){
+ if(!s.pass1)return;
+ try{
+  if(!navigator.clipboard?.writeText)throw new Error('Clipboard not available');
+  await navigator.clipboard.writeText(resultsText());
+  copyBoxOpen=false;render();status('Results copied. Paste into ChatGPT.');
+ }catch{
+  copyBoxOpen=true;render();status('Select and copy the text below.');
+  const field=$('copy-results-text');if(field){field.focus();field.select();field.setSelectionRange(0,field.value.length);}
+ }
+}
+function copyResultsHTML(){
+ if(!s.pass1)return '';
+ return '<div class="actions" style="margin:0 0 14px">'+button('COPY RESULTS','copyResults','secondary')+'</div>'+(copyBoxOpen?'<div class="card"><label for="copy-results-text">Select all and copy</label><textarea id="copy-results-text" class="editfield" rows="10" readonly>'+esc(resultsText())+'</textarea></div>':'');
+}
 function exploreHTML(){
  const ready=s.exploration.length===6;
- return '<h1>EXPLORE</h1>'+brief(true)+(s.pass1?'<h2 class="pass-heading">PASS 1 — ORDINARY REALITY</h2><div class="card"><p class="muted">Semantic associations</p><p>'+s.pass1.associations.map(esc).join(' · ')+'</p></div><ol class="reality-list">'+s.pass1.relationships.map(x=>'<li><strong>'+esc(x.title)+'</strong> <span class="muted">· '+esc(x.domain)+'</span><p>'+esc(x.statement)+'</p></li>').join('')+'</ol>':'')+(ready?'<h2 class="pass-heading">PASS 2 — LOGIC CLASHES</h2><div class="options">'+s.exploration.map((x,i)=>'<article class="card"><h2>'+(i+1)+'. '+esc(x.title)+'</h2><p>'+esc(x.principle)+'</p><p class="muted">'+esc(x.example)+'</p></article>').join('')+'</div>':'')+'<div class="actions">'+button(ready||s.pass1?'EXPLORE AGAIN':'EXPLORE','runExplore','api')+'</div>';
+ return '<h1>EXPLORE</h1>'+brief(true)+copyResultsHTML()+(s.pass1?'<h2 class="pass-heading">PASS 1 — ORDINARY REALITY</h2><div class="card"><p class="muted">Semantic associations</p><p>'+s.pass1.associations.map(esc).join(' · ')+'</p></div><ol class="reality-list">'+s.pass1.relationships.map(x=>'<li><strong>'+esc(x.title)+'</strong> <span class="muted">· '+esc(x.domain)+'</span><p>'+esc(x.statement)+'</p></li>').join('')+'</ol>':'')+(ready?'<h2 class="pass-heading">PASS 2 — LOGIC CLASHES</h2><div class="options">'+s.exploration.map((x,i)=>'<article class="card"><h2>'+(i+1)+'. '+esc(x.title)+'</h2><p>'+esc(x.principle)+'</p><p class="muted">'+esc(x.example)+'</p></article>').join('')+'</div>':'')+'<div class="actions">'+button(ready||s.pass1?'EXPLORE AGAIN':'EXPLORE','runExplore','api')+'</div>';
 }
 function tableHTML(){
  return '<div class="two-cards" aria-label="The Magine table"><button type="button" class="table-face" data-action="openSpin"><strong>SPIN</strong><div class="face-rule"></div><span>'+esc(reelName(0))+'</span></button><button type="button" class="table-face" data-action="openExplore"><strong>EXPLORE</strong><div class="face-rule"></div>'+(s.exploration.length===6?'<span>'+esc(s.exploration[0].title)+'</span><span class="small-face">6 ideas</span>':'')+'</button></div>';
@@ -116,7 +141,7 @@ function render(){
 }
 $('back').onclick=()=>{if(!busy){status();go('spin');}};
 if(IS_TABLE)$('home').onclick=()=>{if(!busy){status();go('home');}};
-$('reset').onclick=()=>{if(!busy&&confirm('Reset the current brief? API usage totals will be retained.')){const {calls,usage}=s;s={...initial(),calls,usage};status();go(IS_TABLE?'home':'spin');}};
+$('reset').onclick=()=>{if(!busy&&confirm('Reset the current brief? API usage totals will be retained.')){const {calls,usage}=s;copyBoxOpen=false;s={...initial(),calls,usage};status();go(IS_TABLE?'home':'spin');}};
 $('connect').onclick=()=>{if(!busy){setupOpen=!setupOpen;connection();}};
 $('connection').addEventListener('click',e=>{
  if(busy)return;const a=e.target.closest('button[data-action]')?.dataset.action;
@@ -132,7 +157,7 @@ $('connection').addEventListener('click',e=>{
 function setAbstract(index,spin=false){
  if(!Number.isInteger(index)||index<0||index>=pools[0].length||index===s.reels[0])return;
  if(s.pass1&&!confirm('Replace this spin and its ideas?')){render();return;}
- s.reels=[index];s.pass1=null;s.exploration=[];if(spin)s.spins++;status();render();
+ copyBoxOpen=false;s.reels=[index];s.pass1=null;s.exploration=[];if(spin)s.spins++;status();render();
 }
 $('main').addEventListener('change',e=>{if(!busy&&e.target.id==='abstract-choice')setAbstract(Number(e.target.value));});
 $('main').addEventListener('click',e=>{
@@ -143,7 +168,8 @@ $('main').addEventListener('click',e=>{
  case 'sample':setAbstract(originalSample[0]);break;
  case 'spin':setAbstract((s.reels[0]+1+Math.floor(Math.random()*(pools[0].length-1)))%pools[0].length,true);break;
  case 'openExplore':status();go('explore');break;
- case 'runExplore':explore();break;
+ case 'runExplore':copyBoxOpen=false;explore();break;
+ case 'copyResults':void copyResults();break;
  }
 });
 window.addEventListener('pagehide',save);
