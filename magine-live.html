@@ -2,7 +2,7 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="THE MAGINE">
-<meta name="theme-color" content="#f5f3ed"><title>THE MAGINE — v5.13</title>
+<meta name="theme-color" content="#f5f3ed"><title>THE MAGINE — v5.17</title>
 <style>
 :root{color-scheme:light;--ink:#252525;--muted:#66655f;--paper:#f5f3ed;--line:#c9c6bd;--blue:#24568c;--blue-bg:#edf3fa;--white:#fff;--gold:#e8dfb9}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;line-height:1.4}button,textarea{font:inherit}button{cursor:pointer;color:inherit;touch-action:manipulation}button:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #457db9;outline-offset:3px}button:disabled{opacity:.45;cursor:default}
@@ -18,49 +18,36 @@ header{display:flex;align-items:center;justify-content:space-between;padding:19p
 .connection input{width:100%;padding:10px;margin:5px 0 12px;border:1px solid #aaa;border-radius:6px;font-size:16px}.connection label{display:block;font-weight:700;font-size:13px}#status:not(:empty){padding:10px;margin-bottom:12px;background:#edf3fa;border-radius:7px}#status.error{background:#f6e2dd;color:#75271a}
 #main{padding-top:14px}
 
+.grid{grid-template-columns:minmax(0,1fr)}.abstract-select{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:7px;background:white}.reality-list{padding-left:20px;margin:7px 0}.reality-list li{margin:9px 0}.pass-heading{margin:18px 0 10px;font-size:16px;letter-spacing:.03em}.pass-card{margin-bottom:10px}.pass-card .muted{margin:0 0 5px}.bench-link{color:inherit;text-decoration:underline;font-size:11px}
+/* Production refinements: clear hierarchy and enough room for reading. */
+.reel-value{font-size:clamp(25px,6vw,34px);letter-spacing:-.5px}.reel{padding:16px}.reel-top{font-size:12px}.pass-heading{margin-top:22px;font-size:17px}.reality-list li{margin:0 0 18px}.reality-list li p{margin:5px 0}.reality-list .muted,.options .card .muted{font-size:14px;line-height:1.45}.options .card{padding:16px}.footer{flex-wrap:wrap;row-gap:4px}.footer #usage{flex:1 1 100%}.footer .linkbutton{padding:8px 0;min-height:36px}.abstract-select:focus-visible{outline:3px solid #457db9;outline-offset:2px}
 </style></head><body>
 <div class="shell">
-<header><div><div class="brand">THE MAGINE</div><div class="version">v5.13</div></div><div class="header-controls"><button class="back" id="back" type="button">← BACK</button></div></header>
+<header><div><div class="brand">THE MAGINE</div><div class="version">v5.17</div><div class="version" id="worker-version">Worker checking…</div></div><div class="header-controls"><button class="back" id="back" type="button">← BACK</button></div></header>
 <div id="connection"></div><div id="status" role="status" aria-live="polite"></div><main id="main"></main>
 <footer class="footer"><span id="usage">Live API · metered</span><button type="button" class="linkbutton" id="connect">API setup</button><button type="button" class="linkbutton" id="reset">Reset brief</button></footer>
 </div>
-<script type="application/json" id="engine-data">{"abstract":["absence","accountability","accuracy","adaptation","agency","ambiguity","appearance","assumption","authenticity","authority","autonomy","awareness","balance","belief","belonging","betrayal","bias","causality","certainty","chance","chaos","choice","coherence","coincidence","collaboration","commitment","communication","competition","complexity","compromise","concealment","conformity","confusion","connection","consensus","consequence","consistency","continuity","contradiction","control","convention","cooperation","decay","deception","decision","defeat","dependence","desire","destiny","determinism","difference","discovery","discrimination","disorder","displacement","distance","duality","emergence","emptiness","energy","entropy","equality","equilibrium","error","eternity","evidence","evolution","expectation","expression","failure","fallacy","familiarity","fate","fidelity","finitude","freedom","geometry","harmony","hierarchy","history","identity","ignorance","illusion","immediacy","immortality","impossibility","impulse","independence","inequality","inertia","inference","infinity","influence","information","inheritance","intention","intuition","isolation","justice","knowledge","language","law","legacy","limitation","logic","luck","magnitude","meaning","memory","metaphor","method","mortality","narrative","necessity","negation","nothingness","novelty","observation","opportunity","order","pattern","perception","permanence","persistence","plurality","possibility","potential","poverty","power","prejudice","presence","pressure","privacy","probability","progress","promise","protection","randomness","reality","recognition","reduction","reflection","relativity","relevance","repetition","reputation","resistance","responsibility","restoration","revelation","revenge","risk","ritual","sacrifice","safety","scarcity","secrecy","security","sensation","separation","silence","simplicity","space","stability","status","structure","suggestion","superstition","survival","symbolism","symmetry","sympathy","synchronicity","synthesis","taboo","temporality","temptation","tension","thinking","time","tolerance","tradition","transformation","transience","transparency","trust","truth","uncertainty","uniqueness","unity","unreality","value","variation","vulnerability"],"paradoxes":[["LIAR","True / False","A sentence declares itself false. If it is true, it must be false; if false, it must be true."],["RUSSELL","Self-containing sets","Consider the set of all sets that do not contain themselves. Does that set contain itself? Either answer leads to contradiction."],["BARBER","Who shaves whom?","A barber shaves exactly those people who do not shave themselves. Can the barber shave himself? Neither answer works."],["HANGING","Unexpected certainty","A prisoner is promised an execution next week on a day that will surprise him. His reasoning seems to rule out every day, yet an execution could still surprise him."],["CROCODILE","Prediction traps promise","A crocodile says it will return a child if a parent correctly predicts its action. The parent predicts the child will not be returned, making the promise paradoxical."],["SORITES","When does it change?","Take a grain from a heap and it remains a heap. Repeat the reasoning: when, precisely, does the heap cease being a heap?"],["PINOCCHIO","Truth grows lies","Pinocchio says his nose is about to grow. If his nose grows only when he lies, the prediction creates a contradiction."],["THESEUS","Same / Different","Every plank of a ship is replaced. Is it the same ship? If the original planks form another ship, which one is the original?"],["GRANDFATHER","Erasing your existence","A time traveller prevents an ancestor from having children, apparently preventing the traveller from existing to make the journey."],["BOOTSTRAP","Origin without creator","An object or piece of information goes back in time and becomes the source of itself. Where did it originally come from?"],["TELEPORTATION","Copy or self?","A machine destroys someone and recreates an exact duplicate elsewhere. Does the original person survive or is the duplicate a new person?"],["VAT","Is reality real?","A brain supplied with perfectly simulated sensations might not be able to distinguish that experience from ordinary reality."],["RAVENS","Apples prove ravens","The claim that all ravens are black is logically equivalent to saying all nonblack things are not ravens. Does a green apple confirm the claim?"],["FICTION","Imaginary real emotions","Why do fictional events and people evoke genuine emotions when we know they are not real?"],["ACHILLES","Never catches tortoise","Achilles must first reach where a tortoise was; by then it has moved ahead. The infinitely repeated reasoning seems to prevent him catching it."],["DICHOTOMY","Infinite halfway points","To reach a destination, first cross half the distance, then half the remainder, and so on. How can infinitely many stages be completed?"],["ARROW","Motion without movement","At any instant, a flying arrow occupies one particular position. How can motion consist of such instants?"],["HILBERT","Full yet available","An infinite hotel with every room occupied can still fit another guest, or infinitely many additional guests, by moving existing guests."],["BANACH–TARSKI","One becomes two","In idealised mathematics, a sphere can be divided into finitely many highly nonordinary pieces and reassembled into two spheres, each the original size."],["TWINS","Different ageing rates","A twin who travels near the speed of light returns younger than the twin who stayed on Earth. Relativity resolves the apparent puzzle."],["PREDESTINATION","Cause follows effect","A person travels back to prevent an event but their actions turn out to be the very cause of the event."],["MONTY HALL","Switching beats staying","After choosing one of three doors, a host knowingly reveals a losing door. Under standard rules, switching doubles the chance of winning."],["BIRTHDAY","Unexpected shared birthdays","Among only 23 randomly selected people, the probability that two share a birthday exceeds 50 percent."],["ENVELOPES","Always switch?","One of two envelopes holds twice as much money as the other. An invalid expectation argument seems to recommend switching no matter which one you hold."],["SIMPSON","Reversed statistical trends","A relationship present in separate statistical groups can reverse when the groups are combined, because of how the groups are distributed."],["PETERSBURG","Infinite expected winnings","A game has infinite mathematical expected winnings but most people would pay only a modest price to play it."],["FRIENDSHIP","Friends have more","On average, your friends have more friends than you do, because popular people appear in more friendship lists."],["BRAESS","More roads slower","Adding a road can worsen travel times when drivers independently choose routes that seem best for themselves."],["CHOICE","More means less","More options can make decisions harder and, in some circumstances, reduce satisfaction with the choice made."],["ABILENE","Unwanted collective agreement","A group chooses an action nobody privately wants because each member incorrectly assumes the others favour it."],["TOLERANCE","Tolerance destroys itself","Unlimited tolerance may allow intolerant groups to abolish the very tolerance that permits them to operate."],["HEDONISM","Pursuit defeats happiness","Striving directly for happiness can sometimes make happiness harder to obtain."],["THRIFT","Saving impoverishes everyone","Saving more may be wise individually, yet if everybody cuts spending at once the economy may weaken, reducing total savings."],["OMNIPOTENCE","Unlimited power limited","Could an all-powerful being create a stone so heavy that even it could not lift it? Both possible answers appear to limit its power."],["CATCH-22","Escape proves sanity","A pilot can be relieved from dangerous duties for insanity, but requesting relief is treated as proof of sanity."],["OBSERVER","Observation changes behaviour","People may behave differently when they know they are being watched, obstructing attempts to observe natural behaviour."],["SCHROEDINGER","Dead / Alive","A hypothetical cat is coupled to a quantum event, exposing the puzzling implications of quantum superposition when applied to macroscopic objects."],["FERMI","Where is everybody?","Given the vast number of stars and potentially habitable worlds, why is there no convincing evidence yet of extraterrestrial civilisations?"],["OLBERS","Why darkness persists","If an eternal, infinite, static universe were uniformly filled with stars, why would the night sky be dark?"],["MAXWELL","Entropy defied","An imaginary demon sorts fast and slow molecules, seemingly decreasing entropy without expenditure, challenging thermodynamics."],["MPEMBA","Hot freezes faster","Under some conditions, initially warmer water can freeze earlier than initially cooler water."],["GIBBS","Mixing identical gases","Classical entropy seems to behave oddly when gases being mixed become indistinguishable, highlighting particle identity."]],"motor":["Production","Vanish","Transformation","Transposition","Penetration / Escape","Restoration","Animation","Anti-Gravity","Attraction / Repulsion","Sympathetic Reaction","Invulnerability","Physical Anomaly","Spectator Failure","Control / Influence","Identification","Thought Reading / Divination","Thought Transmission","Prediction","Extra-Sensory Perception","Coincidence","Impossible Knowledge","Time Anomaly","Reality / Logic Anomaly"],"schticks":[["Allusion","Familiar reference","Humour through a recognisable reference to something outside the immediate situation."],["Bombast","Grandiose language","Excessively grand and pompous language applied to something that does not warrant it."],["Definition","Distorted meaning","Redefine a familiar term in an unexpected or comically misleading way."],["Exaggeration","Beyond plausibility","Make a quality, event or reaction absurdly larger than life."],["Facetiousness","Flippant seriousness","Treat an important or solemn matter with conspicuous unseriousness."],["Insults","Verbal attack","A comic verbal attack, sometimes based on incongruous wording or disproportionate criticism."],["Infantilism","Childlike reasoning","Use childish language, behaviour or logic where adult sophistication is expected."],["Irony","Opposite meaning","Contrast the literal appearance of a statement or situation with its intended meaning."],["Misunderstanding","Wrong interpretation","A character misunderstands a statement or event and proceeds accordingly."],["Over-literalness","Literal interpretation","Treat figurative or conventional language as strictly literal."],["Puns / Wordplay","Double meanings","Exploit similar sounds, spelling or multiple meanings of words."],["Repartee","Witty exchanges","Rapid and clever verbal responses, retorts and exchanges."],["Ridicule","Made ridiculous","Expose a person, institution or belief to laughter by making it appear foolish."],["Sarcasm","Cutting irony","Say something apparently positive or neutral while delivering a cutting opposite judgment."],["Satire","Expose folly","Use humour to expose social, political or human folly."],["Absurdity","Broken logic","Introduce a proposition or situation that violates ordinary expectations of sense or logic."],["Accident","Unexpected mishap","An unintended mishap disrupts what a character expects to happen."],["Analogy","Unlikely parallel","Find a likeness between things not normally compared."],["Catalogue","Comic accumulation","Accumulate many items, examples or details until the series itself becomes amusing."],["Coincidence","Improbable convergence","Independent events align in an implausible or comically convenient way."],["Comparison","Incongruous contrast","Place markedly dissimilar people, objects or ideas side by side."],["Disappointment","Expectation collapses","Build an expectation and defeat it with a smaller, contrary or anticlimactic outcome."],["Ignorance","Missing the obvious","A person lacks knowledge that the audience or another character takes for granted."],["Mistakes","Errors escalate","An error leads to a disproportionate or unexpected consequence."],["Repetition","Again and again","Repeat an event or phrase until its recurrence produces a new comic effect."],["Reversal","Roles inverted","Reverse the apparent order, status, expectation or outcome."],["Rigidity","Inflexible response","A character obeys a habit or rule despite circumstances that make it ridiculous."],["Theme / Variation","One theme mutates","Repeat a recognisable motif while introducing new variations."],["Unmasking","Truth exposed","Reveal what was concealed beneath a misleading appearance."],["Before / After","Contrasting states","Set two radically different states of the same character or situation against each other."],["Burlesque","Extravagant mockery","Imitate a serious genre or subject in an exaggerated, often ridiculous manner."],["Caricature","Magnified traits","Exaggerate a person’s distinctive features or tendencies."],["Eccentricity","Unusual behaviour","Behaviour departs conspicuously from expected social norms."],["Embarrassment","Social discomfort","A person’s predicament creates conspicuous discomfort or awkwardness."],["Exposure","Faults revealed","Disclose a hidden pretence, weakness or fault."],["Grotesque","Extreme distortion","Distort appearance or behaviour into an outrageous form."],["Imitation","Copy another","Copy someone or something for humorous effect."],["Impersonation","Borrowed identity","Assume another person’s identity or persona."],["Mimicry","Copied mannerisms","Imitate another person’s distinctive voice, gestures or habits."],["Parody","Style imitated","Exaggerate the characteristic style of a recognisable work, genre or creator."],["Scale","Wrong proportions","Use disproportionate size, magnitude or status as a source of humour."],["Stereotype","Familiar type","Exaggerate traits of a familiar stock character or social category."],["Chase","Pursuit and evasion","Physical pursuit and escape, often with mounting complications."],["Slapstick","Physical mishaps","Humour through exaggerated physical collisions, falls or mishaps."],["Speed","Accelerated tempo","Comic effect created through changes in pace, timing or acceleration."]]}</script>
+<script type="application/json" id="engine-data">{"abstract":["absence","accountability","accuracy","adaptation","agency","ambiguity","appearance","assumption","authenticity","authority","autonomy","awareness","balance","belief","belonging","betrayal","bias","causality","certainty","chance","chaos","choice","coherence","coincidence","collaboration","commitment","communication","competition","complexity","compromise","concealment","conformity","confusion","connection","consensus","consequence","consistency","continuity","contradiction","control","convention","cooperation","decay","deception","decision","defeat","dependence","desire","destiny","determinism","difference","discovery","discrimination","disorder","displacement","distance","duality","emergence","emptiness","energy","entropy","equality","equilibrium","error","eternity","evidence","evolution","expectation","expression","failure","fallacy","familiarity","fate","fidelity","finitude","freedom","geometry","harmony","hierarchy","history","identity","ignorance","illusion","immediacy","immortality","impossibility","impulse","independence","inequality","inertia","inference","infinity","influence","information","inheritance","intention","intuition","isolation","justice","knowledge","language","law","legacy","limitation","logic","luck","magnitude","meaning","memory","metaphor","method","mortality","narrative","necessity","negation","nothingness","novelty","observation","opportunity","order","pattern","perception","permanence","persistence","plurality","possibility","potential","poverty","power","prejudice","presence","pressure","privacy","probability","progress","promise","protection","randomness","reality","recognition","reduction","reflection","relativity","relevance","repetition","reputation","resistance","responsibility","restoration","revelation","revenge","risk","ritual","sacrifice","safety","scarcity","secrecy","security","sensation","separation","silence","simplicity","space","stability","status","structure","suggestion","superstition","survival","symbolism","symmetry","sympathy","synchronicity","synthesis","taboo","temporality","temptation","tension","thinking","time","tolerance","tradition","transformation","transience","transparency","trust","truth","uncertainty","uniqueness","unity","unreality","value","variation","vulnerability"]}</script>
 <script>const IS_TABLE=false;
 'use strict';
 const original=JSON.parse(document.getElementById('engine-data').textContent);
-const labels=['ABSTRACT','PARADOX'],pools=[original.abstract,original.paradoxes];
+const labels=['ABSTRACT'],pools=[original.abstract];
 const suffix=IS_TABLE?'table':'live';
-const storageKey='the-magine-v513-'+suffix,priorStorageKey='the-magine-v512-'+suffix,olderStorageKey='the-magine-v55-'+suffix;
-// Old abstract indices cannot be reused after the cull.
-const oldAbstractIndexMap=[0,-1,-1,-1,-1,1,2,-1,3,-1,4,-1,5,-1,-1,-1,-1,6,-1,-1,-1,7,8,9,10,11,-1,12,-1,-1,13,14,-1,15,16,-1,-1,-1,17,18,19,20,21,-1,-1,22,23,24,25,26,-1,-1,27,28,29,30,-1,31,32,33,-1,34,35,36,37,38,39,40,41,-1,-1,-1,-1,-1,42,43,44,-1,45,-1,-1,46,47,48,49,50,-1,-1,-1,-1,51,52,53,54,55,-1,-1,-1,-1,-1,56,-1,-1,-1,-1,-1,-1,57,-1,58,-1,-1,59,-1,60,-1,61,62,63,-1,64,-1,-1,65,-1,66,-1,-1,-1,-1,67,-1,-1,68,69,-1,70,71,-1,72,-1,73,74,75,-1,-1,-1,-1,-1,76,-1,-1,-1,-1,-1,-1,77,-1,-1,-1,78,79,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,80,-1,81,82,-1,83,84,85,86,87,-1,-1,88,89,90,91,92,93,94,-1,-1,-1,-1,-1,-1,95,96,-1,97,98,-1,99,100,101,102,-1,103,104,-1,-1,105,-1,106,-1,107,108,-1,109,-1,110,-1,-1,-1,111,-1,-1,-1,112,-1,113,114,-1,-1,115,116,-1,-1,117,-1,-1,118,-1,119,-1,-1,-1,-1,-1,120,-1,121,-1,122,123,-1,-1,-1,-1,-1,124,125,126,127,128,129,130,131,-1,-1,132,133,134,135,-1,136,-1,-1,137,-1,138,-1,139,-1,-1,140,141,-1,-1,142,143,-1,144,145,-1,146,147,148,149,150,-1,-1,151,152,-1,153,154,-1,-1,155,156,157,-1,158,-1,-1,159,-1,-1,-1,160,161,-1,-1,-1,-1,-1,-1,162,-1,-1,163,164,-1,-1,-1,165,-1,-1,-1,-1,166,167,168,-1,169,170,171,172,173,174,-1,175,176,177,-1,-1,178,179,180,181,-1,-1,182,183,184,185,186,-1,187,-1,-1,188,189,-1,190,-1,-1,191,-1,192,-1,-1,193,-1,-1,-1,-1];
-const originalSample=[original.abstract.indexOf('memory'),original.paradoxes.findIndex(x=>x[0]==='THESEUS')];
-const initial=()=>({view:IS_TABLE?'home':'spin',reels:[...originalSample],locks:[false,false],spins:0,calls:0,usage:0,exploration:[]});
-const validReels=r=>Array.isArray(r)&&r.length===2&&r.every((v,i)=>Number.isInteger(v)&&v>=0&&v<pools[i].length);
+const storageKey='the-magine-production-'+suffix;
+const experimentalStorageKey='the-magine-v514-'+suffix;
+const originalSample=[original.abstract.indexOf('memory')];
+const initial=()=>({view:IS_TABLE?'home':'spin',reels:[...originalSample],spins:0,calls:0,usage:0,pass1:null,exploration:[]});
+const validReels=r=>Array.isArray(r)&&r.length===1&&Number.isInteger(r[0])&&r[0]>=0&&r[0]<pools[0].length;
 const validCards=a=>Array.isArray(a)&&a.length===6&&a.every(x=>x&&typeof x.title==='string'&&typeof x.principle==='string'&&typeof x.example==='string');
+const validPass1=p=>p&&Array.isArray(p.associations)&&p.associations.length>=6&&p.associations.length<=12&&p.associations.every(x=>typeof x==='string')&&Array.isArray(p.relationships)&&p.relationships.length===6&&p.relationships.every((x,i)=>x&&x.id==='R'+(i+1)&&typeof x.title==='string'&&typeof x.domain==='string'&&typeof x.statement==='string'&&(x.example===undefined||typeof x.example==='string'));
 let s=initial();
 try{
- const saved=JSON.parse(localStorage.getItem(storageKey));
- const previous=saved?null:JSON.parse(localStorage.getItem(priorStorageKey));
- const prior=saved||previous||JSON.parse(localStorage.getItem(olderStorageKey));
- if(prior){
-  for(const key of ['spins','calls','usage'])if(Number.isFinite(prior[key])&&prior[key]>=0)s[key]=prior[key];
-  const reels=Array.isArray(prior.reels)&&prior.reels.length===2
-   ?[saved?prior.reels[0]:oldAbstractIndexMap[prior.reels[0]],prior.reels[1]]:null;
-  if(validReels(reels)){
-   s.reels=reels;
-   if(Array.isArray(prior.locks)&&prior.locks.length===2)s.locks=prior.locks.map(Boolean);
-   if(validCards(prior.exploration)&&(saved||previous||prior.concept===null))s.exploration=prior.exploration;
-   if((saved||previous)&&['home','spin','explore'].includes(prior.view))s.view=prior.view==='home'&&!IS_TABLE?'spin':prior.view;
-   else if(IS_TABLE&&prior.view==='home')s.view='home';
-   else if(s.exploration.length===6&&prior.view!=='spin')s.view='explore';
-   else s.view='spin';
-  }else{
-   // A culled seed is no longer playable; retain the old saved brief in its original storage.
-   if(reels&&Number.isInteger(reels[1])&&reels[1]>=0&&reels[1]<pools[1].length){
-    s.reels[1]=reels[1];
-    s.locks[1]=Boolean(prior.locks?.[1]);
-   }
-  }
+ const saved=JSON.parse(localStorage.getItem(storageKey)||localStorage.getItem(experimentalStorageKey));
+ if(saved&&validReels(saved.reels)){
+  s.reels=saved.reels;
+  for(const key of ['spins','calls','usage'])if(Number.isFinite(saved[key])&&saved[key]>=0)s[key]=saved[key];
+  if(validPass1(saved.pass1)){s.pass1=saved.pass1;if(validCards(saved.exploration))s.exploration=saved.exploration;}
+  if(['home','spin','explore'].includes(saved.view))s.view=saved.view==='home'&&!IS_TABLE?'spin':saved.view;
  }
 }catch{}
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(s));}catch{}}
@@ -80,12 +67,12 @@ function connection(){
  $('connection').innerHTML=setupOpen?'<div class="card connection"><h2>API connection</h2><p class="muted">'+(access?'Connection is configured.':'Enter your MAGINE access code once.')+'</p><label for="access">Worker access code</label><input id="access" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false" placeholder="'+(access?'Leave blank to keep current code':'Enter access code')+'"><label style="display:flex;align-items:center;gap:8px;margin:0 0 12px"><input id="remember" type="checkbox" style="width:auto;margin:0" '+(remembered||!access?'checked':'')+'>Remember on this device</label><p class="muted">Only on your own device. The access code is stored in this browser, not encrypted. Your OpenAI key stays in Cloudflare.</p><div class="actions">'+button('SAVE CONNECTION','saveConnection')+(access?button('FORGET CONNECTION','forgetConnection','secondary'):'')+button('CANCEL','cancelConnection','secondary')+'</div></div>':'';
 }
 function requiresConnection(){if(access.length>=24)return true;setupOpen=true;connection();status('Enter your access code to connect.',true);return false;}
-function payload(){return {spin:labels.map((label,i)=>({label,value:reelName(i),details:reelDetail(i)})),direct:true};}
+function payload(){return {abstract:reelName(0)};}
 async function apiResult(response){
  if(!response.headers.get('content-type')?.includes('application/x-ndjson'))return response.json();
  if(!response.body?.getReader)throw new Error('Streaming response not supported by this browser.');
  const reader=response.body.getReader(),decoder=new TextDecoder();let buffer='',final=null;
- function line(text){if(!text.trim())return;const event=JSON.parse(text);if(event.type==='progress')status(event.message+(event.detail?' '+event.detail:''));else if(event.type==='result')final=event;}
+ function line(text){if(!text.trim())return;const event=JSON.parse(text);if(event.type==='progress'){status(event.message+(event.detail?' '+event.detail:''));if(!event.heartbeat&&validPass1(event.pass1)){s.pass1=event.pass1;s.exploration=[];render();}}else if(event.type==='result')final=event;}
  try{for(;;){const {done,value}=await reader.read();if(done)break;buffer+=decoder.decode(value,{stream:true});let i;while((i=buffer.indexOf('\n'))>=0){line(buffer.slice(0,i));buffer=buffer.slice(i+1);}}buffer+=decoder.decode();if(buffer.trim())line(buffer);}
  finally{reader.releaseLock();}
  if(!final)throw new Error('The connection ended before the funnel finished.');
@@ -95,11 +82,11 @@ async function explore(){
  if(busy||!requiresConnection())return;
  busy=true;status('Contacting GPT…');render();
  try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({stage:'explore',brief:payload(),progress:true})});
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+access},body:JSON.stringify({stage:'explore_abstract',brief:payload(),progress:true})});
   const result=await apiResult(response);
-  if(!response.ok||!result.data){if(result.usage?.requests){s.calls+=result.usage.requests;s.usage+=result.usage.total_tokens||0;save();}throw new Error(result.error||'Request failed.');}
-  if(!validCards(result.data.interpretations))throw new Error('Invalid exploration result.');
-  s.exploration=result.data.interpretations;s.calls+=result.usage?.requests||1;s.usage+=result.usage?.total_tokens||0;
+  if(!response.ok||!result.data){if(validPass1(result.pass1)){s.pass1=result.pass1;s.exploration=[];save();}if(result.usage?.requests){s.calls+=result.usage.requests;s.usage+=result.usage.total_tokens||0;save();}throw new Error(result.error||'Request failed.');}
+  if(!validPass1(result.data.pass1)||!validCards(result.data.interpretations))throw new Error('Invalid exploration result.');
+  s.pass1=result.data.pass1;s.exploration=result.data.interpretations;s.calls+=result.usage?.requests||1;s.usage+=result.usage?.total_tokens||0;
   status();go('explore');
  }catch(e){const msg=e.message||'Connection failed';status('API: '+msg+(/no automatic retry/i.test(msg)?'':' No automatic retry.'),true);}
  finally{busy=false;render();}
@@ -107,26 +94,51 @@ async function explore(){
 function go(view){s.view=view;save();render();if(IS_TABLE)$('scroll').scrollTop=0;window.scrollTo(0,0);}
 function brief(open=false){return '<details class="brief"'+(open?' open':'')+'><summary>Current state</summary><dl>'+labels.map((label,i)=>'<dt>'+label+'</dt><dd>'+esc(reelName(i))+'</dd>').join('')+'</dl></details>';}
 function spinHTML(){
- return '<h1>SPIN</h1><div class="grid">'+labels.map((label,i)=>{const [sub,detail]=reelDetail(i);return '<section class="reel'+(s.locks[i]?' held':'')+'"><div class="reel-top"><span>'+label+'</span><button type="button" class="lock" data-action="lock:'+i+'" aria-label="'+(s.locks[i]?'Unlock ':'Lock ')+label+'" aria-pressed="'+s.locks[i]+'">'+(s.locks[i]?'LOCKED':'LOCK')+'</button></div><div class="reel-value">'+esc(reelName(i))+'</div>'+(sub?'<div class="reel-sub">'+esc(sub)+'</div>':'')+(detail?'<details><summary>Details</summary><p>'+esc(detail)+'</p></details>':'')+'</section>';}).join('')+'</div><div class="actions">'+button('RESPIN','spin','',s.locks.every(Boolean))+button('EXPLORE','openExplore')+'</div><div class="row" style="margin-top:8px">'+button('UNLOCK ALL','unlock','secondary smallbtn')+button('SAMPLE SPIN','sample','secondary smallbtn')+'</div>';
+ return '<h1>SPIN</h1><div class="grid"><section class="reel"><div class="reel-top"><span>ABSTRACT</span></div><div class="reel-value">'+esc(reelName(0))+'</div><label for="abstract-choice" class="muted">Choose an abstract</label><select class="abstract-select" id="abstract-choice">'+pools[0].map((a,i)=>'<option value="'+i+'"'+(i===s.reels[0]?' selected':'')+'>'+esc(a)+'</option>').join('')+'</select></section></div><div class="actions">'+button('RESPIN','spin')+button('EXPLORE','openExplore')+'</div>';
+}
+let copyBoxOpen=false;
+function resultsText(){
+ if(!s.pass1)return '';
+ const lines=['THE MAGINE '+(s.pass1.version|| (s.pass1.relationships.every(x=>x.example)?'v5.15':'v5.14')),'ABSTRACT: '+reelName(0),'','SEMANTIC ASSOCIATIONS',s.pass1.associations.join(' · '),'','PASS 1 — ORDINARY REALITY'];
+ s.pass1.relationships.forEach((x,i)=>{lines.push('',(i+1)+'. '+x.title+' ('+x.domain+')',x.statement);if(x.example)lines.push(x.example);});
+ lines.push('','PASS 2 — LOGIC CLASHES');
+ if(s.exploration.length===6)s.exploration.forEach((x,i)=>lines.push('',(i+1)+'. '+x.title,x.principle,x.example));
+ else lines.push('Not completed.');
+ return lines.join('\n');
+}
+async function copyResults(){
+ if(!s.pass1)return;
+ try{
+  if(!navigator.clipboard?.writeText)throw new Error('Clipboard not available');
+  await navigator.clipboard.writeText(resultsText());
+  copyBoxOpen=false;render();status('Results copied. Paste into ChatGPT.');
+ }catch{
+  copyBoxOpen=true;render();status('Select and copy the text below.');
+  const field=$('copy-results-text');if(field){field.focus();field.select();field.setSelectionRange(0,field.value.length);}
+ }
+}
+function copyResultsHTML(){
+ if(!s.pass1)return '';
+ return '<div class="actions" style="margin:0 0 14px">'+button('COPY RESULTS','copyResults','secondary')+'</div>'+(copyBoxOpen?'<div class="card"><label for="copy-results-text">Select all and copy</label><textarea id="copy-results-text" class="editfield" rows="10" readonly>'+esc(resultsText())+'</textarea></div>':'');
 }
 function exploreHTML(){
  const ready=s.exploration.length===6;
- return '<h1>EXPLORE</h1>'+brief(!ready)+(ready?'<div class="options">'+s.exploration.map(x=>'<article class="card"><h2>'+esc(x.title)+'</h2><p>'+esc(x.principle)+'</p><p class="muted">'+esc(x.example)+'</p></article>').join('')+'</div><div class="actions">'+button('EXPLORE AGAIN','runExplore','api')+'</div>':'<div class="actions">'+button('EXPLORE','runExplore','api')+'</div>');
+ return '<h1>EXPLORE</h1>'+brief(true)+copyResultsHTML()+(s.pass1?'<h2 class="pass-heading">PASS 1 — ORDINARY REALITY</h2><div class="card"><p class="muted">Semantic associations</p><p>'+s.pass1.associations.map(esc).join(' · ')+'</p></div><ol class="reality-list">'+s.pass1.relationships.map(x=>'<li><strong>'+esc(x.title)+'</strong> <span class="muted">· '+esc(x.domain)+'</span><p>'+esc(x.statement)+'</p>'+(x.example?'<p class="muted">'+esc(x.example)+'</p>':'')+'</li>').join('')+'</ol>':'')+(ready?'<h2 class="pass-heading">PASS 2 — LOGIC CLASHES</h2><div class="options">'+s.exploration.map((x,i)=>'<article class="card"><h2>'+(i+1)+'. '+esc(x.title)+'</h2><p>'+esc(x.principle)+'</p><p class="muted">'+esc(x.example)+'</p></article>').join('')+'</div>':'')+'<div class="actions">'+button(ready||s.pass1?'EXPLORE AGAIN':'EXPLORE','runExplore','api')+'</div>';
 }
 function tableHTML(){
- return '<div class="two-cards" aria-label="The Magine table"><button type="button" class="table-face" data-action="openSpin"><strong>SPIN</strong><div class="face-rule"></div><span>'+esc(reelName(0))+'</span><span>'+esc(reelName(1))+'</span></button><button type="button" class="table-face" data-action="openExplore"><strong>EXPLORE</strong><div class="face-rule"></div>'+(s.exploration.length===6?'<span>'+esc(s.exploration[0].title)+'</span><span class="small-face">6 ideas</span>':'')+'</button></div>';
+ return '<div class="two-cards" aria-label="The Magine table"><button type="button" class="table-face" data-action="openSpin"><strong>SPIN</strong><div class="face-rule"></div><span>'+esc(reelName(0))+'</span></button><button type="button" class="table-face" data-action="openExplore"><strong>EXPLORE</strong><div class="face-rule"></div>'+(s.exploration.length===6?'<span>'+esc(s.exploration[0].title)+'</span><span class="small-face">6 ideas</span>':'')+'</button></div>';
 }
 function render(){
- $('usage').textContent=s.calls+' API requests · '+s.usage.toLocaleString()+' tokens reported';
+ $('usage').textContent=s.calls+ ' API requests · '+s.usage.toLocaleString()+' tokens reported';
  $('connect').disabled=busy;$('reset').disabled=busy;$('back').disabled=busy||s.view!=='explore';
  if(IS_TABLE){$('home').disabled=busy;document.body.classList.toggle('home',s.view==='home');}
  $('main').innerHTML=s.view==='spin'?spinHTML():s.view==='explore'?exploreHTML():tableHTML();
- if(busy)$('main').querySelectorAll('button').forEach(x=>x.disabled=true);
+ if(busy)$('main').querySelectorAll('button,select').forEach(x=>x.disabled=true);
  save();
 }
 $('back').onclick=()=>{if(!busy){status();go('spin');}};
 if(IS_TABLE)$('home').onclick=()=>{if(!busy){status();go('home');}};
-$('reset').onclick=()=>{if(!busy&&confirm('Reset the current brief? API usage totals will be retained.')){const {calls,usage}=s;s={...initial(),calls,usage};status();go(IS_TABLE?'home':'spin');}};
+$('reset').onclick=()=>{if(!busy&&confirm('Reset the current brief? API usage totals will be retained.')){const {calls,usage}=s;copyBoxOpen=false;s={...initial(),calls,usage};status();go(IS_TABLE?'home':'spin');}};
 $('connect').onclick=()=>{if(!busy){setupOpen=!setupOpen;connection();}};
 $('connection').addEventListener('click',e=>{
  if(busy)return;const a=e.target.closest('button[data-action]')?.dataset.action;
@@ -139,20 +151,26 @@ $('connection').addEventListener('click',e=>{
  try{if(requested){localStorage.setItem(accessKey,code);remembered=localStorage.getItem(accessKey)===code;}else localStorage.removeItem(accessKey);localStorage.removeItem('magine-worker-url');}catch{}
  setupOpen=false;connection();status(remembered?'Connection remembered on this device.':requested?'Connection saved for this session; device storage is unavailable.':'Connection saved for this session.');
 });
+function setAbstract(index,spin=false){
+ if(!Number.isInteger(index)||index<0||index>=pools[0].length||index===s.reels[0])return;
+ if(s.pass1&&!confirm('Replace this spin and its ideas?')){render();return;}
+ copyBoxOpen=false;s.reels=[index];s.pass1=null;s.exploration=[];if(spin)s.spins++;status();render();
+}
+$('main').addEventListener('change',e=>{if(!busy&&e.target.id==='abstract-choice')setAbstract(Number(e.target.value));});
 $('main').addEventListener('click',e=>{
  const b=e.target.closest('button[data-action]');if(busy||!b||b.disabled)return;
  const [a,v]=b.dataset.action.split(':'),n=Number(v);
  switch(a){
  case 'openSpin':status();go('spin');break;
- case 'lock':s.locks[n]=!s.locks[n];render();break;
- case 'unlock':s.locks.fill(false);render();break;
- case 'sample':if(!isSample()){if(s.exploration.length&&!confirm('Replace this spin and its ideas?'))break;s.reels=[...originalSample];s.exploration=[];}s.locks.fill(false);status();render();break;
- case 'spin':if(s.locks.every(Boolean))break;if(s.exploration.length&&!confirm('Replace this spin and its ideas?'))break;s.reels=s.reels.map((x,i)=>s.locks[i]?x:(x+1+Math.floor(Math.random()*(pools[i].length-1)))%pools[i].length);s.spins++;s.exploration=[];status();render();break;
+ case 'spin':setAbstract((s.reels[0]+1+Math.floor(Math.random()*(pools[0].length-1)))%pools[0].length,true);break;
  case 'openExplore':status();go('explore');break;
- case 'runExplore':explore();break;
+ case 'runExplore':copyBoxOpen=false;explore();break;
+ case 'copyResults':void copyResults();break;
  }
 });
 window.addEventListener('pagehide',save);
 render();
+async function checkWorkerVersion(){try{const response=await fetch(endpoint+'/version',{cache:'no-store'});if(!response.ok)throw Error('unavailable');const data=await response.json();if(!/^v\d+\.\d+$/.test(data.version))throw Error('unavailable');$('worker-version').textContent='Worker '+data.version;}catch{$('worker-version').textContent='Worker version not confirmed';}}
+void checkWorkerVersion();
 </script>
 </body></html>
